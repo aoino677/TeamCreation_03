@@ -14,7 +14,7 @@
 
 //ƒWƒƒƒ“ƒv
 #define PLAYER_JUMP_SPEED       (5.0f)
-#define GROUND_Y                (800.0f)
+#define GROUND_Y                (650.0f)
 #define JUMP_POWER              (-20.0f)
 #define GRAVITY                 (0.8f)
 

@@ -1,4 +1,5 @@
 #include "all.h"
+#include "player.h"
 #include "background.h"
 #include "terrain.h"
 
@@ -21,9 +22,10 @@ void game_init()
 	game_state = 0;
 	game_timer = 0;
 
-	// ‚»‚ê‚¼‚ê‚Ìinit
+	//‚»‚ê‚¼‚ê‚Ìinit
 	BackGround_init();
 	terrain_init();
+	player_init();
 }
 
 //--------------------------------------
@@ -52,6 +54,8 @@ void game_update()
 		
 		BackGround_update();
 		terrain_update();
+		player_update();
+
 		break;
 	}
 
@@ -64,7 +68,8 @@ void game_update()
 void game_render()
 {
 	BackGround_render();
-	terrain_render();
+	terrain_render(); 
+	player_render();
 }
 
 //--------------------------------------
@@ -74,4 +79,5 @@ void game_deinit()
 {
 	BackGround_deinit();
 	terrain_deinit();
+	player_deinit();
 }
