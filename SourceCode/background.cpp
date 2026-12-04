@@ -34,7 +34,7 @@ void BackGround_update()
 		break;
 	case 2:
 		// ”wŒi‚ğ¶‚ÉˆÚ“®
-		background_x -= BACKGROUND_SPEED;
+		//background_x -= BACKGROUND_SPEED;
 
 		// ”wŒi1–‡•ªˆÚ“®‚µ‚½‚çˆÊ’u‚ğ–ß‚·
 		if (background_x <= -SCREEN_W)

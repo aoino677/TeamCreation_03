@@ -1,4 +1,5 @@
 #include "all.h"
+#include "player.h"
 #include "background.h"
 
 //------< ’è” >----------------------------------------------------------------
@@ -20,7 +21,8 @@ void game_init()
 	game_state = 0;
 	game_timer = 0;
 
-	// ‚»‚ê‚¼‚ê‚Ìinit
+	//‚»‚ê‚¼‚ê‚Ìinit
+	player_init();
 	BackGround_init();
 }
 
@@ -49,6 +51,7 @@ void game_update()
 		++timer;
 		
 		BackGround_update();
+		player_update();
 
 		break;
 	}
@@ -62,6 +65,8 @@ void game_update()
 void game_render()
 {
 	BackGround_render();
+	player_render();
+
 
 }
 
@@ -70,6 +75,7 @@ void game_render()
 //--------------------------------------
 void game_deinit()
 {
+	player_deinit();
 	BackGround_deinit();
 
 }
