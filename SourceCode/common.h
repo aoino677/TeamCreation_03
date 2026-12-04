@@ -2,12 +2,9 @@
 #define COMMON_H
 
 // 画面の大きさ
-#define SCREEN_W        1280
-#define SCREEN_H        720
+#define SCREEN_W        1920
+#define SCREEN_H        1080
 
-//------------------------------------------------------------------------------
-// TODO:05 common.hにシーン用の定数を作成する
-//------------------------------------------------------------------------------
 #define SCENE_NONE   0 //シーンなし
 #define SCENE_TITLE  1 //タイトル
 #define SCENE_GAME   2 //ゲーム
