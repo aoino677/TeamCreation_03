@@ -2,6 +2,7 @@
 #include "player.h"
 #include "background.h"
 #include "terrain.h"
+#include "chase_enemy.h"
 
 //------< ’è” >----------------------------------------------------------------
 
@@ -26,6 +27,7 @@ void game_init()
 	BackGround_init();
 	terrain_init();
 	player_init();
+	chase_enemy_init();
 }
 
 //--------------------------------------
@@ -54,7 +56,8 @@ void game_update()
 		
 		BackGround_update();
 		terrain_update();
-		player_update();
+		player_update(); 
+		chase_enemy_update();
 
 		break;
 	}
@@ -70,6 +73,7 @@ void game_render()
 	BackGround_render();
 	terrain_render(); 
 	player_render();
+	chase_enemy_render();
 }
 
 //--------------------------------------

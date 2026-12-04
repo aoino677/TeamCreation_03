@@ -1,4 +1,5 @@
 ﻿#include "player.h"
+#include "chase_enemy.h"
 #include "OBJ2D.h"
 #include "background.h"
 
@@ -9,6 +10,11 @@ Sprite* sprPlayer;
 
 //state
 int player_state = 0;
+
+//ジャンプ処理
+float spin_angle = 0.0f;
+float FULL_CIRCLE = -ToRadian(360.0f);
+bool is_jumping = false;
 
 void player_init()
 {
@@ -90,22 +96,42 @@ void player_move()
 
 void player_jump()
 {
-	if ((TRG(0) & PAD_START) && player.pos.y == GROUND_Y)
+	//地面にいるとき1回ジャンプ可能
+	if ((TRG(0) & PAD_START) && !is_jumping)
 	{
 		player.jumpSpeed = JUMP_POWER;
-		player.angle = ToRadian(-30.0f); 
+		player.angle = 0.0f;
+		spin_angle = 0.0f;
+		is_jumping = true;
 	}
 
-	//重力
+	//重力と位置更新
 	player.jumpSpeed += GRAVITY;
 	player.pos.y += player.jumpSpeed;
 
-	//地面に着地したら止める
+	//1回転
+	if (is_jumping)
+	{
+		const float step_angle = -ToRadian(8.0f); 
+		if (spin_angle > FULL_CIRCLE)
+		{
+			spin_angle += step_angle;
+			if (spin_angle < FULL_CIRCLE)
+			{
+				spin_angle = FULL_CIRCLE;
+			}
+		}
+		player.angle = spin_angle;
+	}
+
+	//地面に着地したらリセット
 	if (player.pos.y >= GROUND_Y)
 	{
 		player.pos.y = GROUND_Y;
 		player.jumpSpeed = 0.0f;
 		player.angle = 0.0f;
+		spin_angle = 0.0f;
+		is_jumping = false;
 	}
 }
 
@@ -120,4 +146,14 @@ void player_render()
 		player.pivot.x, player.pivot.y,
 		player.angle
 	);
+
+	//当たり判定描画(デバック)
+	const float cx = player.pos.x;
+	const float cy = player.pos.y;
+	const float len = 16;
+	const float thickness = 2.0f;
+	primitive::rect(cx - len, cy - thickness * 0.5f, len * 2.0f, thickness);
+	primitive::rect(cx - thickness * 0.5f, cy - len, thickness, len * 2.0f);
+
+	
 }

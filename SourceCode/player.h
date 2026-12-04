@@ -8,7 +8,7 @@
 
 //アクセル・ブレーキ
 #define PLAYER_ACCEL            (3.0f)
-#define PLAYER_MAX_SPEED        (30.0f)
+#define PLAYER_MAX_SPEED        (15.0f)
 #define PLAYER_BREAK_RATE       (0.90f)
 #define PLAYER_STOP_EPSILON     (0.05f)
 
@@ -17,6 +17,8 @@
 #define GROUND_Y                (650.0f)
 #define JUMP_POWER              (-20.0f)
 #define GRAVITY                 (0.8f)
+
+extern OBJ2D player;
 
 void player_init();
 void player_deinit();
