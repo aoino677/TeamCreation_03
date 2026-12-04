@@ -1,4 +1,5 @@
 #include "all.h"
+#include "background.h"
 
 //------< íËêî >----------------------------------------------------------------
 
@@ -18,6 +19,9 @@ void game_init()
 {
 	game_state = 0;
 	game_timer = 0;
+
+	// ÇªÇÍÇºÇÍÇÃinit
+	BackGround_init();
 }
 
 //--------------------------------------
@@ -43,12 +47,8 @@ void game_update()
 	case 2:
 		//////// í èÌéû ////////
 		++timer;
-
-		if (timer == 300)
-		{
-			nextScene = SCENE_RESULT;
-			break;
-		}
+		
+		BackGround_update();
 
 		break;
 	}
@@ -61,11 +61,7 @@ void game_update()
 //--------------------------------------
 void game_render()
 {
-	// âÊñ ÇÉNÉäÉAÇ∑ÇÈ
-	GameLib::clear(0.2f, 0.0f, 0.75f);
-
-
-	font::textOut(2, "GAME", 100, 200, 2, 2);
+	BackGround_render();
 
 }
 
@@ -74,6 +70,6 @@ void game_render()
 //--------------------------------------
 void game_deinit()
 {
-
+	BackGround_deinit();
 
 }
