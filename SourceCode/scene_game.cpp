@@ -1,5 +1,6 @@
 #include "all.h"
 #include "background.h"
+#include "terrain.h"
 
 //------< ’è” >----------------------------------------------------------------
 
@@ -22,6 +23,7 @@ void game_init()
 
 	// ‚»‚ê‚¼‚ê‚Ìinit
 	BackGround_init();
+	terrain_init();
 }
 
 //--------------------------------------
@@ -49,7 +51,7 @@ void game_update()
 		++timer;
 		
 		BackGround_update();
-
+		terrain_update();
 		break;
 	}
 
@@ -62,7 +64,7 @@ void game_update()
 void game_render()
 {
 	BackGround_render();
-
+	terrain_render();
 }
 
 //--------------------------------------
@@ -71,5 +73,5 @@ void game_render()
 void game_deinit()
 {
 	BackGround_deinit();
-
+	terrain_deinit();
 }
