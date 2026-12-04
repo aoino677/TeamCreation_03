@@ -99,7 +99,11 @@
     <ClInclude Include="SourceCode\background.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
+<<<<<<< HEAD
     <ClInclude Include="SourceCode\player.h">
+=======
+    <ClInclude Include="SourceCode\terrain.h">
+>>>>>>> c698a3f7f8002d55c39c1a25442b8ec423e8aa3d
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
   </ItemGroup>
@@ -164,7 +168,11 @@
     <ClCompile Include="SourceCode\background.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
+<<<<<<< HEAD
     <ClCompile Include="SourceCode\player.cpp">
+=======
+    <ClCompile Include="SourceCode\terrain.cpp">
+>>>>>>> c698a3f7f8002d55c39c1a25442b8ec423e8aa3d
       <Filter>ソース ファイル</Filter>
     </ClCompile>
   </ItemGroup>
