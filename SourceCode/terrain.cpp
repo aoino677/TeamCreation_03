@@ -30,9 +30,9 @@ void terrain_create(TERRAIN_DATA* data, float startY)
         }
 
         // ‚‚³‚Ì”ÍˆÍ‚ğ§ŒÀ
-        if (endY < 450.0f)
+        if (endY < 750.0f)
         {
-            endY = 450.0f;
+            endY = 750.0f;
         }
 
         if (endY > 1050.0f)
