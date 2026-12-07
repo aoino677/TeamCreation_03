@@ -1,6 +1,7 @@
 ﻿#include "player.h"
 #include "enemy.h"
 #include "background.h"
+#include "terrain.h"
 
 
 OBJ2D player;
@@ -152,17 +153,19 @@ void player_jump()
 	player.jumpSpeed += GRAVITY;
 	player.pos.y += player.jumpSpeed;
 
-	////1回転
-	//if (is_jumping)
-	//{
-	//	spin_angle -= ToRadian(8.0f);
-	//	player.angle = spin_angle;
-	//}
+	//1回転
+	if (is_jumping)
+	{
+		spin_angle -= ToRadian(8.0f);
+		player.angle = spin_angle;
+	}
 
 	//着地
-	if (player.pos.y >= GROUND_Y)
+	float groundY = terrain_get_height(player.pos.x);
+
+	if (player.pos.y >= groundY - 64)
 	{
-		//player.pos.y = GROUND_Y;
+		player.pos.y = groundY - 64;
 		player.jumpSpeed = 0.0f;
 		player.angle = 0.0f;
 		is_jumping = false;

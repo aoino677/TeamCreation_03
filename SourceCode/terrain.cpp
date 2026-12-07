@@ -30,9 +30,9 @@ void terrain_create(TERRAIN_DATA* data, float startY)
         }
 
         // ‚‚³‚Ì”ÍˆÍ‚ğ§ŒÀ
-        if (endY < 750.0f)
+        if (endY < 500.0f)
         {
-            endY = 750.0f;
+            endY = 500.0f;
         }
 
         if (endY > 1050.0f)
@@ -152,9 +152,6 @@ void terrain_update()
             terrain_create(&terrain[i], startY);
         }
     }
-    float groundY = terrain_get_height(player.pos.x);
-    player.pos.y = groundY - 64;
-    
 }
 
 void terrain_render()
