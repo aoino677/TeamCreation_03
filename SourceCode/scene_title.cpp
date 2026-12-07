@@ -18,6 +18,11 @@ void title_init()
 {
 	title_state = 0;
 	title_timer = 0;
+
+	// ゲーム開始時はWindows標準カーソルを非表示
+	while (ShowCursor(FALSE) >= 0)
+	{
+	}
 }
 
 //--------------------------------------

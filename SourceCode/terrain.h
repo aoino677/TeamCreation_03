@@ -4,14 +4,14 @@
 #define TERRAIN_SCREEN_W            (1920.0f)
 #define TERRAIN_SCREEN_H             (1080.0f)
 
-#define TERRAIN_BASE_Y              (760.0f)         // 基本の地面の高さ
+#define TERRAIN_BASE_Y              (750.0f)         // 基本の地面の高さ
 #define TERRAIN_WIDTH              (480.0f)         // 地形1つの横幅
 #define TERRAIN_BOTTOM           (1080.0f)       // 地形の下端
 #define TERRAIN_HOLE_WIDTH     (150.0f)         // 穴の横幅
 
 #define TERRAIN_SPEED               (8.0f)           // 地形のスクロール速度
 #define TERRAIN_MAX                 (5)              // 地形の数
-#define TERRAIN_SAMPLE_COUNT  (8)              // 地形1つあたりの分割数
+#define TERRAIN_SAMPLE_COUNT  (1)              // 地形1つあたりの分割数
 #define TERRAIN_NO_GROUND      (-1.0f)         // 地面がないことを表す値
 
 // 地形の種類
@@ -20,7 +20,7 @@ enum TERRAIN_TYPE
     TERRAIN_FLAT,       // 平地
     TERRAIN_SLOPE,      // 坂道
     //TERRAIN_STAIRS,     // 階段
-    TERRAIN_HOLE,       // 穴
+    //TERRAIN_HOLE,       // 穴
     TERRAIN_TYPE_MAX
 };
 

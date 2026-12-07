@@ -21,22 +21,22 @@ void terrain_create(TERRAIN_DATA* data, float startY)
         // 上り坂か下り坂かをランダムに決定
         if (rand() % 2 == 0)
         {
-            endY = startY - 160.0f;
+            endY = startY - 150.0f;
         }
         else
         {
-            endY = startY + 160.0f;
+            endY = startY + 150.0f;
         }
 
         // 高さの範囲を制限
-        if (endY < 520.0f)
+        if (endY < 450.0f)
         {
-            endY = 520.0f;
+            endY = 450.0f;
         }
 
-        if (endY > 880.0f)
+        if (endY > 1050.0f)
         {
-            endY = 880.0f;
+            endY = 1050.0f;
         }
     }
 
@@ -86,13 +86,13 @@ void terrain_create(TERRAIN_DATA* data, float startY)
 
         //    break;
         //}
-        // 穴
-        case TERRAIN_HOLE:
+        //// 穴
+        //case TERRAIN_HOLE:
 
-            // 高さは維持するが、描画しない
-            y = startY;
+        //    // 高さは維持するが、描画しない
+        //    y = startY;
 
-            break;
+        //    break;
         }
         // 高さを保存
         data->height[i] = y;
@@ -173,15 +173,15 @@ void terrain_render()
             float leftY = terrain[i].height[j];             // 左側の高さ
             float rightY = terrain[i].height[j + 1];      // 右側の高さ
 
-            // 穴の範囲なら描画しない
-            if (terrain[i].type == TERRAIN_HOLE)
-            {
-                float holeLeft = terrain[i].x + terrain[i].holeStart;
-                float holeRight = terrain[i].x + terrain[i].holeEnd;
+            //// 穴の範囲なら描画しない
+            //if (terrain[i].type == TERRAIN_HOLE)
+            //{
+            //    float holeLeft = terrain[i].x + terrain[i].holeStart;
+            //    float holeRight = terrain[i].x + terrain[i].holeEnd;
 
-                if (rightX > holeLeft && leftX < holeRight)
-                    continue;
-            }
+            //    if (rightX > holeLeft && leftX < holeRight)
+            //        continue;
+            //}
             //// 階段の場合
             //if (terrain[i].type == TERRAIN_STAIRS)
             //{
@@ -226,17 +226,17 @@ float terrain_get_height(float x)
         if (x >= terrain[i].x &&
             x <= terrain[i].x + TERRAIN_WIDTH)
         {
-            // 穴なら地面が存在しない
-            if (terrain[i].type == TERRAIN_HOLE)
-            {
-                float localX = x - terrain[i].x;
+            //// 穴なら地面が存在しない
+            //if (terrain[i].type == TERRAIN_HOLE)
+            //{
+            //    float localX = x - terrain[i].x;
 
-                if (localX >= terrain[i].holeStart &&
-                    localX <= terrain[i].holeEnd)
-                {
-                    return TERRAIN_NO_GROUND;
-                }
-            }
+            //    if (localX >= terrain[i].holeStart &&
+            //        localX <= terrain[i].holeEnd)
+            //    {
+            //        return TERRAIN_NO_GROUND;
+            //    }
+            //}
 
             // 地形内の相対位置
             float localX = x - terrain[i].x;
