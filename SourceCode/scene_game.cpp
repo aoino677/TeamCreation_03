@@ -59,7 +59,7 @@ void game_update()
 		BackGround_update();
 		terrain_update();
 		player_update(); 
-		chase_enemy_update();
+	    chase_enemy_update();
 		enemy_update();
 
 		break;
@@ -88,4 +88,6 @@ void game_deinit()
 	BackGround_deinit();
 	terrain_deinit();
 	player_deinit();
+	chase_enemy_deinit();
+	enemy_deinit();
 }
