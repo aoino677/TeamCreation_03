@@ -162,7 +162,7 @@ void player_jump()
 	//着地
 	if (player.pos.y >= GROUND_Y)
 	{
-		player.pos.y = GROUND_Y;
+		//player.pos.y = GROUND_Y;
 		player.jumpSpeed = 0.0f;
 		player.angle = 0.0f;
 		is_jumping = false;
