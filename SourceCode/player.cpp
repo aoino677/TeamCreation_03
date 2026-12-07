@@ -2,6 +2,7 @@
 #include "enemy.h"
 #include "background.h"
 
+
 OBJ2D player;
 
 //画像
@@ -72,29 +73,34 @@ void player_update()
 
 void player_move()
 {
-	//ブーストタイマーを減らす
-	if (boost_timer > 0)
-		boost_timer--;
+	player.moveSpeed = PLAYER_ACCEL * parry_boost;
 	
-	//ブーストタイマーが0になるまでブースト
-	if (boost_timer > 0)
-	{
-		//パリィ成功でスピードアップして前へ進む
-		player.moveSpeed += PLAYER_ACCEL * parry_boost;
-		if (player.moveSpeed > PLAYER_MAX_SPEED * parry_boost)
-			player.moveSpeed = PLAYER_MAX_SPEED * parry_boost;
+	player.pos.x += player.moveSpeed;
+	background_x -= player.moveSpeed * 2;
+	
+	////ブーストタイマーを減らす
+	//if (boost_timer > 0)
+	//	boost_timer--;
+	//
+	////ブーストタイマーが0になるまでブースト
+	//if (boost_timer > 0)
+	//{
+	//	//パリィ成功でスピードアップして前へ進む
+	//	player.moveSpeed += PLAYER_ACCEL * parry_boost;
+	//	if (player.moveSpeed > PLAYER_MAX_SPEED * parry_boost)
+	//		player.moveSpeed = PLAYER_MAX_SPEED * parry_boost;
 
-		player.pos.x += player.moveSpeed;
-		background_x -= player.moveSpeed * 2;
-	}
-	//通常時
-	else
-	{
-		//少しずつ後ろへ下がる
-		player.moveSpeed = PLAYER_MAX_SPEED;
-		player.pos.x -= 2.0f;
-		background_x -= player.moveSpeed;
-	}
+	//	player.pos.x += player.moveSpeed;
+	//	background_x -= player.moveSpeed * 2;
+	//}
+	////通常時
+	//else
+	//{
+	//	//少しずつ後ろへ下がる
+	//	player.moveSpeed = PLAYER_MAX_SPEED;
+	//	player.pos.x -= 2.0f;
+	//	background_x -= player.moveSpeed;
+	//}
 
 	//制限範囲
 	if (player.pos.x > PLAYER_MAX_X)
@@ -156,7 +162,7 @@ void player_parry()
 		if (enemy_Vec <= 20.0f )
 		{
 			parry_timer = 0;
-			parry_boost = 3.0f;
+			parry_boost += 3.0f;
 			boost_timer = 45;
 			enemy.pos.x = 2500.0f;
 		}
