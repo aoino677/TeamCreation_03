@@ -5,7 +5,7 @@
 #define TERRAIN_SCREEN_H             (1080.0f)
 
 #define TERRAIN_BASE_Y              (750.0f)         // 基本の地面の高さ
-#define TERRAIN_WIDTH              (480.0f)         // 地形1つの横幅
+#define TERRAIN_WIDTH              (600.0f)         // 地形1つの横幅
 #define TERRAIN_BOTTOM           (1080.0f)       // 地形の下端
 #define TERRAIN_HOLE_WIDTH     (150.0f)         // 穴の横幅
 
