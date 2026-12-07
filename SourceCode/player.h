@@ -7,8 +7,9 @@
 #define PLAYER_MAX_X			(1400.0f)          //最小X座標
 
 //アクセル・ブレーキ
-#define PLAYER_ACCEL            (3.0f)             //加速度
-#define PLAYER_MAX_SPEED        (18.0f)            //最大スピード
+#define PLAYER_ACCEL            (0.05f)            //加速度
+#define PLAYER_MAX_SPEED        (40.0f)            //最大スピード
+#define PLAYER_MIN_SPEED        (10.0f)             //最小スピード      
 #define PLAYER_BREAK_RATE       (0.90f)       
 #define PLAYER_STOP_EPSILON     (0.05f)
 
@@ -29,3 +30,4 @@ void player_render();
 void player_move();
 void player_jump();
 void player_parry();
+void player_speed_render();

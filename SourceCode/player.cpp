@@ -15,6 +15,12 @@ int player_state;
 float spin_angle;
 bool is_jumping;
 
+//スピード
+float accel_rate;
+float break_rate;
+float speed_rate;
+float speed_bar_max;
+
 //パリィ・ブースト
 int parry_timer;
 float parry_boost;
@@ -33,6 +39,8 @@ void player_init()
 	parry_timer = 0;
 	parry_boost = 1.0f;
 	boost_timer = 0;
+	accel_rate = 0;
+	break_rate = 0;
 }
 
 void player_deinit()
@@ -73,10 +81,32 @@ void player_update()
 
 void player_move()
 {
-	player.moveSpeed = PLAYER_ACCEL * parry_boost;
+	if (player.moveSpeed > PLAYER_MAX_SPEED)
+		player.moveSpeed = PLAYER_MAX_SPEED;
+	if (player.moveSpeed < PLAYER_MIN_SPEED)
+		player.moveSpeed = PLAYER_MIN_SPEED;
 	
-	player.pos.x += player.moveSpeed;
-	background_x -= player.moveSpeed * 2;
+	//ブレーキ
+	if (STATE(0) & PAD_RIGHT)
+	{
+		accel_rate += 0.2;
+		if (accel_rate > 1)
+			accel_rate = 1;
+		
+		player.moveSpeed -= PLAYER_ACCEL * accel_rate * 5;
+		player.pos.x -= 5;
+	}
+	else
+	{
+		accel_rate += 0.2;
+		if (accel_rate > 1)
+			accel_rate = 1;
+
+		player.moveSpeed += PLAYER_ACCEL ;
+		player.pos.x += 2;
+		background_x -= player.moveSpeed * accel_rate;
+	}
+	background_x -= player.moveSpeed;
 	
 	////ブーストタイマーを減らす
 	//if (boost_timer > 0)
@@ -122,12 +152,12 @@ void player_jump()
 	player.jumpSpeed += GRAVITY;
 	player.pos.y += player.jumpSpeed;
 
-	//1回転
-	if (is_jumping)
-	{
-		spin_angle -= ToRadian(8.0f);
-		player.angle = spin_angle;
-	}
+	////1回転
+	//if (is_jumping)
+	//{
+	//	spin_angle -= ToRadian(8.0f);
+	//	player.angle = spin_angle;
+	//}
 
 	//着地
 	if (player.pos.y >= GROUND_Y)
@@ -162,7 +192,7 @@ void player_parry()
 		if (enemy_Vec <= 20.0f )
 		{
 			parry_timer = 0;
-			parry_boost += 3.0f;
+			parry_boost += 2.5f;
 			boost_timer = 45;
 			enemy.pos.x = 2500.0f;
 		}
@@ -176,8 +206,30 @@ void player_parry()
 	}
 }
 
+void player_speed_render()
+{
+	speed_rate = player.moveSpeed / PLAYER_MAX_SPEED;
+	if (speed_rate < 0.0f) speed_rate = 0.0f;
+	if (speed_rate > 1.0f) speed_rate = 1.0f;
+
+	speed_bar_max = 440.0f * speed_rate;
+
+	primitive::rect(
+		1375, 25,
+		speed_bar_max, 100,
+		0, 0,
+		0,
+		0.0f, 1.0f, 0.1f);
+}
+
+
+
 void player_render()
 {
+	player_speed_render();
+	
+	
+	
 	sprite_render(
 		sprPlayer,
 		player.pos.x, player.pos.y,
@@ -187,4 +239,7 @@ void player_render()
 		player.pivot.x, player.pivot.y,
 		player.angle
 	);
+
+
+	
 }

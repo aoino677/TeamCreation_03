@@ -34,12 +34,12 @@ void enemy_update()
 
 	case 1:
 		//初期設定
-		enemy.pos = {2000.0f, 650.0f }; //位置
-		enemy.scale = { 1.0f, 1.0f };   //スケール
-		enemy.texPos = { 0,0 };         //画像位置
-		enemy.texSize = { 128,128 };    //画像サイズ
-		enemy.pivot = { 64,64 };        //基準点
-		enemy.color = { 1,1,1,1 };      //色
+		enemy.pos = {2000.0f, 650.0f };//位置
+		enemy.scale = { 1.0f, 1.0f };  //スケール
+		enemy.texPos = { 0,0 };        //画像位置
+		enemy.texSize = { 128,128 };   //画像サイズ
+		enemy.pivot = { 0,64 };        //基準点
+		enemy.color = { 1,1,1,1 };     //色
 		
 		enemy_state++;
 		break;
