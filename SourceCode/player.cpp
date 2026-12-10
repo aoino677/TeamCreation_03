@@ -162,9 +162,9 @@ void player_move()
 
 void player_wire()
 {
-	const float reel_speed = 10.0f;  // 1フレームごとにロープが短くなる量
-	const float min_rope = 20.0f; // 巻き取りの最小長さ
-	const float swing_push = 0.5f;  // 揺れながら左右に漕ぐ力
+	const float reel_speed = 10.0f;  //1フレームごとにロープが短くなる量
+	const float min_rope = 20.0f; //巻き取りの最小長さ
+	const float swing_push = 0.5f;  //揺れながら左右に漕ぐ力
 
 	if (STATE(0) & PAD_START)
 	{
@@ -193,17 +193,17 @@ void player_wire()
 			player.jumpSpeed = 0.0f;
 		}
 
-		// ロープを少しずつ短くする（巻き取り）
+		//ロープを少しずつ短くする（巻き取り）
 		rope_length -= reel_speed;
 		if (rope_length < min_rope)
 		{
 			rope_length = min_rope;
 		}
 
-		// 重力で下へ引く
+		//重力で下へ引く
 		wire_vy += GRAVITY;
 
-		// 左右キーで揺れに勢いをつける
+		//左右キーで揺れに勢いをつける
 		if (STATE(0) & PAD_RIGHT)
 		{
 			wire_vx += swing_push;
@@ -213,11 +213,11 @@ void player_wire()
 			wire_vx -= swing_push;
 		}
 
-		// 仮移動
+		//仮移動
 		float next_x = player.pos.x + wire_vx;
 		float next_y = player.pos.y + wire_vy;
 
-		// 支点から仮位置までの距離と方向
+		//支点から仮位置までの距離と方向
 		float rx = next_x - wire_anchor_x;
 		float ry = next_y - wire_anchor_y;
 		float dist = sqrtf(rx * rx + ry * ry);
@@ -227,13 +227,13 @@ void player_wire()
 			float nx = rx / dist;
 			float ny = ry / dist;
 
-			// 現在のロープ長（rope_length）を超えたら円弧上に引き戻す
+			//現在のロープ長（rope_length）を超えたら円弧上に引き戻す
 			if (dist > rope_length)
 			{
 				next_x = wire_anchor_x + nx * rope_length;
 				next_y = wire_anchor_y + ny * rope_length;
 
-				// 巻き取りで縮んだ分だけ支点方向へ少し引き寄せる
+				//巻き取りで縮んだ分だけ支点方向へ少し引き寄せる
 				float pull = (dist - rope_length) * 0.5f;
 				next_x -= nx * pull;
 				next_y -= ny * pull;
@@ -255,7 +255,7 @@ void player_wire()
 	}
 	else
 	{
-		// 途中で離した瞬間の勢いで飛び出す
+		//途中で離した瞬間の勢いで飛び出す
 		if (is_hooking)
 		{
 			is_hooking = false;
