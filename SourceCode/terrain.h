@@ -19,7 +19,7 @@ enum TERRAIN_TYPE
 {
     TERRAIN_FLAT,       // ïΩín
     TERRAIN_SLOPE,      // ç‚ìπ
-    //TERRAIN_STAIRS,     // äKíi
+    TERRAIN_STAIRS,     // äKíi
     //TERRAIN_HOLE,       // åä
     TERRAIN_TYPE_MAX
 };

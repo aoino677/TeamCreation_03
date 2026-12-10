@@ -16,8 +16,8 @@ void terrain_create(TERRAIN_DATA* data, float startY)
     float endY = startY;
 
     // â“¹EŠK’i‚Ìê‡
-    if (data->type == TERRAIN_SLOPE) 
-       // || data->type == TERRAIN_STAIRS)
+    if (data->type == TERRAIN_SLOPE
+        || data->type == TERRAIN_STAIRS)
     {
         // ã‚èâ‚©‰º‚èâ‚©‚ðƒ‰ƒ“ƒ_ƒ€‚ÉŒˆ’è
         if (rand() % 2 == 0)
@@ -65,28 +65,28 @@ void terrain_create(TERRAIN_DATA* data, float startY)
             y = startY + (endY - startY) * t;
            
             break;
-        //    // ŠK’i
-        //case TERRAIN_STAIRS:
-        //{
-        //    // 4’iŠK‚É•ªŠ„
-        //    int step = (int)(t * 4.0f);
+            // ŠK’i
+        case TERRAIN_STAIRS:
+        {
+            // 4’iŠK‚É•ªŠ„
+            int step = (int)(t * 4.0f);
 
-        //    if (step > 3)
-        //    {
-        //        step = 3;
-        //    }
+            if (step > 3)
+            {
+                step = 3;
+            }
 
-        //    // ’i·‚Ì‚‚³‚ðŒvŽZ
-        //    y = startY + (endY - startY) * step / 4.0f;
+            // ’i·‚Ì‚‚³‚ðŒvŽZ
+            y = startY + (endY - startY) * step / 4.0f;
 
-        //    // ÅŒã‚Ì’n“_
-        //    if (i == TERRAIN_SAMPLE_COUNT)
-        //    {
-        //        y = endY;
-        //    }
+            // ÅŒã‚Ì’n“_
+            if (i == TERRAIN_SAMPLE_COUNT)
+            {
+                y = endY;
+            }
 
-        //    break;
-        //}
+            break;
+        }
         //// ŒŠ
         //case TERRAIN_HOLE:
 
@@ -182,12 +182,12 @@ void terrain_render()
             //    if (rightX > holeLeft && leftX < holeRight)
             //        continue;
             //}
-            //// ŠK’i‚Ìê‡
-            //if (terrain[i].type == TERRAIN_STAIRS)
-            //{
-            //    // ‚±‚Ì‹æŠÔ‚Í…•½‚É‚·‚é
-            //    rightY = leftY;
-            //}
+            // ŠK’i‚Ìê‡
+            if (terrain[i].type == TERRAIN_STAIRS)
+            {
+                // ‚±‚Ì‹æŠÔ‚Í…•½‚É‚·‚é
+                rightY = leftY;
+            }
 
             // ŽlŠpŒ`‚Ì’¸“_
             v[0] = VECTOR2(leftX, leftY);
@@ -200,21 +200,21 @@ void terrain_render()
           
            
 
-            //// ŠK’i‚Ì’i·‚ð•`‰æ
-            //if (terrain[i].type == TERRAIN_STAIRS)
-            //{
-            //    float nextY = terrain[i].height[j + 1];
+            // ŠK’i‚Ì’i·‚ð•`‰æ
+            if (terrain[i].type == TERRAIN_STAIRS)
+            {
+                float nextY = terrain[i].height[j + 1];
 
-            //    if (leftY != nextY)
-            //    {
-            //        primitive::line(
-            //            VECTOR2(rightX, leftY),
-            //            VECTOR2(rightX, nextY),
-            //            lineColor,
-            //            4.0f
-            //        );
-            //    }
-            //}
+                if (leftY != nextY)
+                {
+                    primitive::line(
+                        VECTOR2(rightX, leftY),
+                        VECTOR2(rightX, nextY),
+                        lineColor,
+                        4.0f
+                    );
+                }
+            }
         }
     }
 }
@@ -259,11 +259,11 @@ float terrain_get_height(float x)
                 index = 0;
             }
 
-            //// ŠK’i‚Ìê‡‚Í’i·‚ð‚»‚Ì‚Ü‚Ü•Ô‚·
-            //if (terrain[i].type == TERRAIN_STAIRS)
-            //{
-            //    return terrain[i].height[index];
-            //}
+            // ŠK’i‚Ìê‡‚Í’i·‚ð‚»‚Ì‚Ü‚Ü•Ô‚·
+            if (terrain[i].type == TERRAIN_STAIRS)
+            {
+                return terrain[i].height[index];
+            }
 
             // 2“_ŠÔ‚ÌŠ„‡
             float t = (localX - index * sectionWidth) / sectionWidth;
