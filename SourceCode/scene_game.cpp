@@ -4,6 +4,7 @@
 #include "terrain.h"
 #include "chase_enemy.h"
 #include "enemy.h"
+#include "cursor.h"
 
 //------< ’è” >----------------------------------------------------------------
 
@@ -26,10 +27,11 @@ void game_init()
 
 	//‚»‚ê‚¼‚ê‚Ìinit
 	BackGround_init();
-	terrain_init();
+	//terrain_init();
 	player_init();
-	chase_enemy_init();
-	enemy_init();
+	//chase_enemy_init();
+	//enemy_init();
+	cursor_init();
 }
 
 //--------------------------------------
@@ -56,11 +58,12 @@ void game_update()
 		//////// ’Êí ////////
 		++timer;
 		
-		BackGround_update();
-		terrain_update();
+	    BackGround_update();
+		//terrain_update();
 		player_update(); 
-	    chase_enemy_update();
-		enemy_update();
+	    //chase_enemy_update();
+		//enemy_update();
+		cursor_update();
 
 		break;
 	}
@@ -76,8 +79,9 @@ void game_render()
 	BackGround_render();
 	terrain_render(); 
 	player_render();
-	chase_enemy_render();
-	enemy_render();
+	//chase_enemy_render();
+	//enemy_render();
+	cursor_render();
 }
 
 //--------------------------------------
@@ -85,9 +89,10 @@ void game_render()
 //--------------------------------------
 void game_deinit()
 {
-	BackGround_deinit();
+    BackGround_deinit();
 	terrain_deinit();
 	player_deinit();
-	chase_enemy_deinit();
-	enemy_deinit();
+	//chase_enemy_deinit();
+	//enemy_deinit();
+	cursor_deinit();
 }

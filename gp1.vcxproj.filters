@@ -25,6 +25,7 @@
     <ClCompile Include="SourceCode\terrain.cpp" />
     <ClCompile Include="SourceCode\Chase_enemy.cpp" />
     <ClCompile Include="SourceCode\enemy.cpp" />
+    <ClCompile Include="SourceCode\cursor.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="GameLib\blender.h" />
@@ -56,5 +57,6 @@
     <ClInclude Include="SourceCode\terrain.h" />
     <ClInclude Include="SourceCode\Chase_enemy.h" />
     <ClInclude Include="SourceCode\enemy.h" />
+    <ClInclude Include="SourceCode\cursor.h" />
   </ItemGroup>
 </Project>

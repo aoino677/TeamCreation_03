@@ -1,10 +1,11 @@
 ﻿#include "player.h"
 #include "enemy.h"
 #include "background.h"
-#include "terrain.h"
-
+#include "cursor.h"
 
 OBJ2D player;
+
+VECTOR2 cursor_pos{};
 
 //画像
 Sprite* sprPlayer;
@@ -12,20 +13,42 @@ Sprite* sprPlayer;
 //state
 int player_state;
 
+//移動
+float player_start_speed;
+float player_accel;
+float player_max_speed;
+bool is_moving;
+
+//フック
+float hook_speed;
+float player_Vec_x;
+float player_Vec_y;
+float hook_target_x = 0.0f;
+float hook_target_y = 0.0f;
+bool is_hooking;
+
+//フック慣性用
+float wire_vx = 0.0f;
+float wire_vy = 0.0f;
+bool is_wire_inertia = false;
+
+//フック振り子
+float wire_anchor_x = 0.0f;
+float wire_anchor_y = 0.0f;
+float rope_length = 0.0f;
+
+//フックスピード
+float wire_start_speed;
+float wire_accel;
+float wire_max_speed;
+
 //ジャンプ・回転
-float spin_angle;
-bool is_jumping;
-
-//スピード
-float accel_rate;
-float break_rate;
-float speed_rate;
-float speed_bar_max;
-
-//パリィ・ブースト
-int parry_timer;
-float parry_boost;
-int boost_timer;
+int spin_dir = 0;             //回転方向
+float full_circle;            //1回転(360度)
+float spin_angle;             //左右の回転値
+float angle_step;             //1フレームごとの回転値
+float spun_angle;             //合計回転角度
+bool is_jumping;              //ジャンプしているかどうか
 
 //当たり判定
 float enemy_Vec_x;
@@ -36,12 +59,10 @@ void player_init()
 {
 	player_state = 0;
 	spin_angle = 0.0f;
+	is_moving = false;
 	is_jumping = false;
-	parry_timer = 0;
-	parry_boost = 1.0f;
-	boost_timer = 0;
-	accel_rate = 0;
-	break_rate = 0;
+	is_hooking = false;
+	
 }
 
 void player_deinit()
@@ -55,7 +76,7 @@ void player_update()
 	{
 	case 0:
 		//画像読み込み
-		sprPlayer = sprite_load(L"Data/Images/player.png");
+		sprPlayer = sprite_load(L"Data/Images/enemy.png");
 		
 		player_state++;
 		break;
@@ -63,18 +84,21 @@ void player_update()
 	case 1:
 		//初期設定
 		player.pos = { 800.0f, 800.0f };
-		player.scale = { 1.0f, 1.0f };
-		player.texSize = { 256, 128 };
-		player.pivot = { 128, 64 };
+		player.scale = { 0.5f, 0.5f };
+		player.texSize = { 128, 128 };
+		player.pivot = { 64, 64 };
 		player.color = { 1, 1, 1, 1 };
 		
 		player_state++;
 		break;
 
 	case 2:
-		player_move();     //動き
+		cursor_pos.x = static_cast<float>(getCursorPosX());
+		cursor_pos.y = static_cast<float>(getCursorPosY());
+		
+		player_move();     //移動
 		player_jump();     //ジャンプ
-		player_parry();    //パリィ
+		player_wire();     //ワイヤー
 
 		break;
 	}
@@ -82,156 +106,232 @@ void player_update()
 
 void player_move()
 {
-	if (player.moveSpeed > PLAYER_MAX_SPEED)
-		player.moveSpeed = PLAYER_MAX_SPEED;
-	if (player.moveSpeed < PLAYER_MIN_SPEED)
-		player.moveSpeed = PLAYER_MIN_SPEED;
-	
-	//ブレーキ
+	player_start_speed = PLYER_START_SPEED;
+	player_accel       = PLYER_ACCEL;
+	player_max_speed   = PLYER_MAX_SPEED;
+
 	if (STATE(0) & PAD_RIGHT)
 	{
-		accel_rate += 0.2;
-		if (accel_rate > 1)
-			accel_rate = 1;
-		
-		player.moveSpeed -= PLAYER_ACCEL * accel_rate * 5;
-		player.pos.x -= 5;
+		is_moving = true;
+		is_wire_inertia = false;
+
+		if (player.moveSpeed <= 0.0f)
+			player.moveSpeed = player_start_speed;
+		else
+			player.moveSpeed += player_accel;
+
+		if (player.moveSpeed > player_max_speed)
+			player.moveSpeed = player_max_speed;
+	}
+	else if (STATE(0) & PAD_LEFT)
+	{
+		is_moving = true;
+		is_wire_inertia = false;
+
+		if (player.moveSpeed >= 0.0f)
+			player.moveSpeed = -player_start_speed;
+		else
+			player.moveSpeed -= player_accel;
+
+		if (player.moveSpeed < -player_max_speed)
+			player.moveSpeed = -player_max_speed;
 	}
 	else
 	{
-		accel_rate += 0.2;
-		if (accel_rate > 1)
-			accel_rate = 1;
-
-		player.moveSpeed += PLAYER_ACCEL ;
-		player.pos.x += 2;
-		background_x -= player.moveSpeed * accel_rate;
+		//ワイヤーを離した直後の慣性
+		if (is_wire_inertia)
+		{
+			player.moveSpeed *= 0.95f;
+			if (fabsf(player.moveSpeed) < 0.1f)
+			{
+				player.moveSpeed = 0.0f;
+				is_wire_inertia = false;
+			}
+		}
+		else
+		{
+			player.moveSpeed = 0.0f;
+		}
 	}
-	background_x -= player.moveSpeed;
-	
-	////ブーストタイマーを減らす
-	//if (boost_timer > 0)
-	//	boost_timer--;
-	//
-	////ブーストタイマーが0になるまでブースト
-	//if (boost_timer > 0)
-	//{
-	//	//パリィ成功でスピードアップして前へ進む
-	//	player.moveSpeed += PLAYER_ACCEL * parry_boost;
-	//	if (player.moveSpeed > PLAYER_MAX_SPEED * parry_boost)
-	//		player.moveSpeed = PLAYER_MAX_SPEED * parry_boost;
 
-	//	player.pos.x += player.moveSpeed;
-	//	background_x -= player.moveSpeed * 2;
-	//}
-	////通常時
-	//else
-	//{
-	//	//少しずつ後ろへ下がる
-	//	player.moveSpeed = PLAYER_MAX_SPEED;
-	//	player.pos.x -= 2.0f;
-	//	background_x -= player.moveSpeed;
-	//}
+	if (player.moveSpeed != 0.0f)
+	{
+		player.pos.x += player.moveSpeed;
+	}
+}
 
-	//制限範囲
-	if (player.pos.x > PLAYER_MAX_X)
-		player.pos.x = PLAYER_MAX_X;
-	if (player.pos.x < PLAYER_MIN_X)
-		player.pos.x = PLAYER_MIN_X;
+void player_wire()
+{
+	const float reel_speed = 10.0f;  //1フレームごとにロープが短くなる量
+	const float min_rope = 20.0f; //巻き取りの最小長さ
+	const float swing_push = 0.5f;  //揺れながら左右に漕ぐ力
+
+	if (STATE(0) & PAD_START)
+	{
+		is_wire_inertia = false;
+
+		if (!is_hooking)
+		{
+			wire_anchor_x = cursor_pos.x;
+			wire_anchor_y = cursor_pos.y;
+
+			float dx = player.pos.x - wire_anchor_x;
+			float dy = player.pos.y - wire_anchor_y;
+			rope_length = sqrtf(dx * dx + dy * dy);
+
+			if (rope_length < min_rope)
+			{
+				rope_length = min_rope;
+			}
+
+			wire_vx = player.moveSpeed;
+			wire_vy = player.jumpSpeed;
+
+			is_hooking = true;
+			is_jumping = false;
+			player.moveSpeed = 0.0f;
+			player.jumpSpeed = 0.0f;
+		}
+
+		//ロープを少しずつ短くする（巻き取り）
+		rope_length -= reel_speed;
+		if (rope_length < min_rope)
+		{
+			rope_length = min_rope;
+		}
+
+		//重力で下へ引く
+		wire_vy += GRAVITY;
+
+		//左右キーで揺れに勢いをつける
+		if (STATE(0) & PAD_RIGHT)
+		{
+			wire_vx += swing_push;
+		}
+		else if (STATE(0) & PAD_LEFT)
+		{
+			wire_vx -= swing_push;
+		}
+
+		//仮移動
+		float next_x = player.pos.x + wire_vx;
+		float next_y = player.pos.y + wire_vy;
+
+		//支点から仮位置までの距離と方向
+		float rx = next_x - wire_anchor_x;
+		float ry = next_y - wire_anchor_y;
+		float dist = sqrtf(rx * rx + ry * ry);
+
+		if (dist > 0.0001f)
+		{
+			float nx = rx / dist;
+			float ny = ry / dist;
+
+			//現在のロープ長（rope_length）を超えたら円弧上に引き戻す
+			if (dist > rope_length)
+			{
+				next_x = wire_anchor_x + nx * rope_length;
+				next_y = wire_anchor_y + ny * rope_length;
+
+				//巻き取りで縮んだ分だけ支点方向へ少し引き寄せる
+				float pull = (dist - rope_length) * 0.5f;
+				next_x -= nx * pull;
+				next_y -= ny * pull;
+
+				float outward_speed = wire_vx * nx + wire_vy * ny;
+				if (outward_speed > 0.0f)
+				{
+					wire_vx -= outward_speed * nx;
+					wire_vy -= outward_speed * ny;
+				}
+			}
+		}
+
+		wire_vx *= 0.992f;
+		wire_vy *= 0.992f;
+
+		player.pos.x = next_x;
+		player.pos.y = next_y;
+	}
+	else
+	{
+		//途中で離した瞬間の勢いで飛び出す
+		if (is_hooking)
+		{
+			is_hooking = false;
+
+			const float release_boost = 1.3f;
+			player.moveSpeed = wire_vx * release_boost;
+			player.jumpSpeed = wire_vy * release_boost;
+			is_wire_inertia = true;
+
+			wire_vx = 0.0f;
+			wire_vy = 0.0f;
+		}
+	}
 }
 
 void player_jump()
 {
+	//フック中はジャンプ・重力処理を止める
+	if (is_hooking)
+		return;
+	
 	//スペースキーでジャンプ
-	if ((TRG(0) & PAD_TRG1) && !is_jumping)
+	if ((TRG(0) & PAD_UP) && !is_jumping)
 	{
 		player.jumpSpeed = JUMP_POWER;
 		spin_angle = 0.0f;
+		spun_angle = 0.0f;
 		is_jumping = true;
+
+		//ジャンプした瞬間の方向を記憶(１:右方向/２:左方向)
+		if (STATE(0) & PAD_RIGHT)
+		    spin_dir = 1;
+		else if (STATE(0) & PAD_LEFT)
+		    spin_dir = -1;
+		else
+			spin_dir = 1; //何も押していない場合は右回転
 	}
 
 	player.jumpSpeed += GRAVITY;
 	player.pos.y += player.jumpSpeed;
 
 	//1回転
-	if (is_jumping)
+	if (is_jumping && spin_dir != 0)
 	{
-		spin_angle -= ToRadian(8.0f);
-		player.angle = spin_angle;
+		full_circle = ToRadian(360.0f);
+		angle_step = ToRadian(12.0f);
+
+		if (spun_angle < full_circle)
+		{
+			//残り角度よりステップが大きい場合はぴったり360度で止める
+			if (spun_angle + angle_step > full_circle)
+				angle_step = full_circle - spun_angle;
+			
+			spun_angle += angle_step;
+			spin_angle += angle_step * spin_dir;
+			player.angle = spin_angle;
+		}
 	}
 
 	//着地
-	float groundY = terrain_get_height(player.pos.x);
-
-	if (player.pos.y >= groundY - 64)
+	if (player.pos.y >= GROUND_Y)
 	{
-		player.pos.y = groundY - 64;
+		player.pos.y = GROUND_Y;
 		player.jumpSpeed = 0.0f;
 		player.angle = 0.0f;
+		spin_angle = 0.0f;
+		spun_angle = 0.0f;
+		spin_dir = 0;
 		is_jumping = false;
 	}
 }
 
-void player_parry()
-{
-	//パリィタイマー減少
-	if (parry_timer > 0)
-		parry_timer--;
-
-	//パリィ入力(0.2秒）
-	if (TRG(0) & PAD_START)
-	{
-		parry_timer = 6;
-	}
-
-	//敵との当たり判定
-	enemy_Vec_x = enemy.pos.x - player.pos.x;
-	enemy_Vec_y = enemy.pos.y - player.pos.y;
-	enemy_Vec = sqrtf(enemy_Vec_x * enemy_Vec_x + enemy_Vec_y * enemy_Vec_y);
-
-	//パリィタイマーが0になるまで有効
-	if (parry_timer > 0)
-	{
-		if (enemy_Vec <= 20.0f )
-		{
-			parry_timer = 0;
-			parry_boost += 2.5f;
-			boost_timer = 45;
-			enemy.pos.x = 2500.0f;
-		}
-		/*else if (enemy_Vec <= 50.0f)
-		{
-			parry_timer = 0;
-			parry_boost = 3.0f;
-			boost_timer = 45;
-			enemy.pos.x = 2500.0f;
-		}*/
-	}
-}
-
-void player_speed_render()
-{
-	speed_rate = player.moveSpeed / PLAYER_MAX_SPEED;
-	if (speed_rate < 0.0f) speed_rate = 0.0f;
-	if (speed_rate > 1.0f) speed_rate = 1.0f;
-
-	speed_bar_max = 440.0f * speed_rate;
-
-	primitive::rect(
-		1375, 25,
-		speed_bar_max, 100,
-		0, 0,
-		0,
-		0.0f, 1.0f, 0.1f);
-}
-
-
-
 void player_render()
 {
-	player_speed_render();
-	
-	
+	if(is_hooking)
+	    primitive::line(player.pos, cursor_pos);
 	
 	sprite_render(
 		sprPlayer,
@@ -242,7 +342,5 @@ void player_render()
 		player.pivot.x, player.pivot.y,
 		player.angle
 	);
-
-
 	
 }
