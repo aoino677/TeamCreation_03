@@ -1,4 +1,5 @@
 #include "terrain.h"
+#include "player.h"
 #include <stdlib.h>
 
 TERRAIN_DATA terrain[TERRAIN_MAX];
@@ -29,9 +30,9 @@ void terrain_create(TERRAIN_DATA* data, float startY)
         }
 
         // 高さの範囲を制限
-        if (endY < 450.0f)
+        if (endY < 500.0f)
         {
-            endY = 450.0f;
+            endY = 500.0f;
         }
 
         if (endY > 1050.0f)
@@ -56,13 +57,13 @@ void terrain_create(TERRAIN_DATA* data, float startY)
         case TERRAIN_FLAT:
 
             y = startY;
-
+            
             break;
             // 坂道
         case TERRAIN_SLOPE:
             // 始点から終点まで直線的に変化
             y = startY + (endY - startY) * t;
-
+           
             break;
         //    // 階段
         //case TERRAIN_STAIRS:
@@ -103,7 +104,6 @@ void terrain_init()
 {
     // 最初の地形の高さ
     float startY = TERRAIN_BASE_Y;
-
     // 地形を初期配置
     for (int i = 0; i < TERRAIN_MAX; i++)
     {
@@ -122,7 +122,7 @@ void terrain_update()
     // 全ての地形を左に移動
     for (int i = 0; i < TERRAIN_MAX; i++)
     {
-        terrain[i].x -= TERRAIN_SPEED;
+        terrain[i].x -= player.moveSpeed * 2;
     }
 
     // 画面外に出た地形を再利用
@@ -197,6 +197,8 @@ void terrain_render()
 
             primitive::quad(v, terrainColor);
             primitive::line(v[0], v[1], lineColor, 4.0f);
+          
+           
 
             //// 階段の段差を描画
             //if (terrain[i].type == TERRAIN_STAIRS)

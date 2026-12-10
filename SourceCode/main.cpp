@@ -8,6 +8,8 @@
 
 //------< ƒCƒ“ƒNƒ‹[ƒh >---------------------------------------------------------
 #include "all.h"
+#include<ctime>
+#include<stdlib.h>
 
 //------< namespace >-----------------------------------------------------------
 using namespace GameLib;
@@ -24,6 +26,9 @@ int APIENTRY wWinMain(HINSTANCE, HINSTANCE, LPWSTR, int)// g—p‚µ‚È‚¢•Ï”‚Í‹Lq‚
 {
 	// ƒQ[ƒ€ƒ‰ƒCƒuƒ‰ƒŠ‚Ì‰Šúİ’è
 	GameLib::init(L"ƒQ[ƒ€ƒvƒƒOƒ‰ƒ~ƒ“ƒO‡T", (int)SCREEN_W, (int)SCREEN_H, FALSE);
+
+	//—”‰Šú‰»
+	srand((unsigned int)time(NULL));
 
 	while (GameLib::gameLoop())
 	{
