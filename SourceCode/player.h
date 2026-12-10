@@ -2,20 +2,19 @@
 
 #include "all.h"
 
-//移動範囲の制限
-#define PLAYER_MIN_X			(100.0f)           //最大X座標
-#define PLAYER_MAX_X			(1400.0f)          //最小X座標
+//移動
+#define PLYER_ACCEL             (0.8)
+#define PLYER_START_SPEED       (3.0f)
+#define PLYER_MAX_SPEED         (25.0f)
 
-//アクセル・ブレーキ
-#define PLAYER_ACCEL            (0.05f)            //加速度
-#define PLAYER_MAX_SPEED        (40.0f)            //最大スピード
-#define PLAYER_MIN_SPEED        (10.0f)             //最小スピード      
-#define PLAYER_BREAK_RATE       (0.90f)       
-#define PLAYER_STOP_EPSILON     (0.05f)
+//フック
+#define WIRE_ACCEL              (2.5f)
+#define WIRE_START_SPEED        (5.0f)
+#define WIRE_MAX_SPEED          (25.0f)
 
 //ジャンプ
 #define PLAYER_JUMP_SPEED       (5.0f)             //ジャンプスピード
-#define GROUND_Y                (650.0f)           //地面
+#define GROUND_Y                (1000.0f)          //地面
 #define JUMP_POWER              (-20.0f)           //ジャンプパワー
 #define GRAVITY                 (0.8f)             //重力
 #define FULL_CIRCLE             (ToRadian(360.0f)) //1回転
@@ -29,5 +28,4 @@ void player_render();
 
 void player_move();
 void player_jump();
-void player_parry();
-void player_speed_render();
+void player_wire();

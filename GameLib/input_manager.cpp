@@ -31,21 +31,21 @@ namespace GameLib
         //{ PAD_LEFT      , Keyboard::Left },         // VK_LEFT
         //{ PAD_RIGHT     , Keyboard::Right },        // VK_RIGHT
 
-        { PAD_START     , Keyboard::Enter },        // VK_RETURN
+        //{ PAD_START     , Keyboard::Enter },        // VK_RETURN
         { PAD_SELECT    , Keyboard::Back },         // VK_BACK
 
         { PAD_TRG1      , Keyboard::Space },        // ' '
         { PAD_TRG2      , Keyboard::M },            // 'M'
         { PAD_TRG3      , Keyboard::J },            // 'J'
-        { PAD_TRG4      , Keyboard::K },            // 'K'
+        //{ PAD_TRG4      , Keyboard::K },            // 'K'
 
         { PAD_L1        , Keyboard::F1 },           // VK_F1
         { PAD_L3        , Keyboard::F2 },           // VK_F2
         { PAD_R1        , Keyboard::F3 },           // VK_F3
         { PAD_R3        , Keyboard::F4 },           // VK_F4
 
-        //{ PAD_START    , VK_LBUTTON },              // マウス左ボタン
-        //{ PAD_TRG4     , VK_RBUTTON },              // マウス右ボタン
+        { PAD_START    , VK_LBUTTON },              // マウス左ボタン
+        { PAD_TRG4     , VK_RBUTTON },              // マウス右ボタン
         //{ PAD_R3       , VK_MBUTTON },              // マウス中ボタン
 
         { 0x00, 0x00 }                              // 終了コード
