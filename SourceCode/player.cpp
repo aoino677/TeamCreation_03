@@ -191,6 +191,7 @@ void player_wire()
 			is_jumping = false;
 			player.moveSpeed = 0.0f;
 			player.jumpSpeed = 0.0f;
+			player.angle = 0.0f;
 		}
 
 		//ロープを少しずつ短くする（巻き取り）
@@ -252,6 +253,12 @@ void player_wire()
 
 		player.pos.x = next_x;
 		player.pos.y = next_y;
+
+		if (TRG(0) & PAD_TRG4)
+		{
+			player.pos.x = wire_anchor_x;
+			player.pos.y = wire_anchor_y;
+		}
 	}
 	else
 	{
