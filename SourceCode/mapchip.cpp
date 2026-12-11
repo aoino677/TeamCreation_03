@@ -39,7 +39,7 @@ void square_update()
 		square.scale		= { SQUARE_SCALE_X, SQUARE_SCALE_Y };
 		square.texSize  = { SQUARE_TEX_X,    SQUARE_TEX_Y };
 		square.pivot		= { SQUARE_PIVOT_X, SQUARE_PIVOT_Y };
-		square.color		= { 1.0f, 1.0f, 1.0f, 0.0f };
+		square.color		= { 1.0f, 1.0f, 1.0f, 1.0f };
 
 		square_state++;
 		break;
@@ -57,15 +57,15 @@ void square_render()
 		square.scale.x, square.scale.y,
 		0, 0,
 		square.texSize.x, square.texSize.y,
-		0, 0,
+		square.pivot.x, square.pivot.y,
 		ToRadian(0),
 		square.color.x, square.color.y, square.color.z, square.color.w
 	);
 
-	primitive::rect(
+	/*primitive::rect(
 		posX_square, posY_square,
 		LengthX_square, LengthY_square
-		);
+		);*/
 }
 
 void square_deinit()
@@ -95,7 +95,7 @@ void player_vs_square()
 	};
 	if (Collision2D::rect_vs_rect(
 		{ posX_square, posY_square },
-		{ LengthX_square, LengthY_square },
+		{ LengthX_square , LengthY_square },
 		playerLeftUp, playerLength))
 	{
 		player.pos = { 1000 , 800 };
