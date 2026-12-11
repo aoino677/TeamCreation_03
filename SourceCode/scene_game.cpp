@@ -29,8 +29,8 @@ void game_init()
 	//‚»‚ê‚¼‚ê‚Ìinit
 	BackGround_init();
 	//terrain_init();
-	square_init();
 	player_init();
+	square_init();
 	//chase_enemy_init();
 	//enemy_init();
 	cursor_init();
@@ -79,7 +79,7 @@ void game_update()
 void game_render()
 {
 	BackGround_render();
-	terrain_render(); 
+	//terrain_render(); 
 	square_render();
 	player_render();
 	//chase_enemy_render();
@@ -93,7 +93,7 @@ void game_render()
 void game_deinit()
 {
     BackGround_deinit();
-	terrain_deinit();
+	//terrain_deinit();
 	player_deinit();
 	//chase_enemy_deinit();
 	//enemy_deinit();
