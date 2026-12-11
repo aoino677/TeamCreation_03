@@ -1,6 +1,7 @@
 #include "mapchip.h"
 #include "collision2D.h"
 #include "player.h"
+#include "camera.h"
 
 OBJ2D square;
 Sprite* sprsquare;
@@ -53,7 +54,7 @@ void square_render()
 {
 	sprite_render(
 		sprsquare,
-		square.pos.x, square.pos.y,
+		square.pos.x - camera.x, square.pos.y - camera.y,
 		square.scale.x, square.scale.y,
 		0, 0,
 		square.texSize.x, square.texSize.y,
@@ -89,7 +90,7 @@ void player_vs_square()
 		player.pivot.y * player.scale.y
 	};
 	// プレイヤーの画像の横幅と高さを計算
-	playerLength = {
+	playerLength = VECTOR2{
 		player.texSize.x * player.scale.x,
 		player.texSize.y * player.scale.y
 	};
