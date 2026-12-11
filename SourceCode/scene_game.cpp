@@ -5,6 +5,7 @@
 #include "chase_enemy.h"
 #include "enemy.h"
 #include "cursor.h"
+#include "mapchip.h"
 
 //------< ’è” >----------------------------------------------------------------
 
@@ -28,6 +29,7 @@ void game_init()
 	//‚»‚ê‚¼‚ê‚Ìinit
 	BackGround_init();
 	//terrain_init();
+	square_init();
 	player_init();
 	//chase_enemy_init();
 	//enemy_init();
@@ -64,7 +66,7 @@ void game_update()
 	    //chase_enemy_update();
 		//enemy_update();
 		cursor_update();
-
+		square_update();
 		break;
 	}
 
@@ -78,6 +80,7 @@ void game_render()
 {
 	BackGround_render();
 	terrain_render(); 
+	square_render();
 	player_render();
 	//chase_enemy_render();
 	//enemy_render();
@@ -95,4 +98,5 @@ void game_deinit()
 	//chase_enemy_deinit();
 	//enemy_deinit();
 	cursor_deinit();
+	square_deinit();
 }

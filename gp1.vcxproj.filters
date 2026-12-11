@@ -26,6 +26,8 @@
     <ClCompile Include="SourceCode\Chase_enemy.cpp" />
     <ClCompile Include="SourceCode\enemy.cpp" />
     <ClCompile Include="SourceCode\cursor.cpp" />
+    <ClCompile Include="SourceCode\mapchip.cpp" />
+    <ClCompile Include="SourceCode\collision2D.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="GameLib\blender.h" />
@@ -58,5 +60,7 @@
     <ClInclude Include="SourceCode\Chase_enemy.h" />
     <ClInclude Include="SourceCode\enemy.h" />
     <ClInclude Include="SourceCode\cursor.h" />
+    <ClInclude Include="SourceCode\mapchip.h" />
+    <ClInclude Include="SourceCode\collision2D.h" />
   </ItemGroup>
 </Project>
