@@ -95,7 +95,7 @@ void player_vs_square()
 	};
 	if (Collision2D::rect_vs_rect(
 		{ posX_square, posY_square },
-		{ LengthX_square, LengthY_square },
+		{ LengthX_square + 128, LengthY_square },
 		playerLeftUp, playerLength))
 	{
 		player.pos = { 1000 , 800 };
