@@ -114,9 +114,11 @@ attrib +h SourceCode\gp1.log
     <ClInclude Include="GameLib\view_settings.h" />
     <ClInclude Include="SourceCode\all.h" />
     <ClInclude Include="SourceCode\background.h" />
+    <ClInclude Include="SourceCode\camera.h" />
     <ClInclude Include="SourceCode\Chase_enemy.h" />
     <ClInclude Include="SourceCode\common.h" />
     <ClInclude Include="SourceCode\cursor.h" />
+    <ClInclude Include="SourceCode\effect_player_afterimage.h" />
     <ClInclude Include="SourceCode\enemy.h" />
     <ClInclude Include="SourceCode\OBJ2D.h" />
     <ClInclude Include="SourceCode\player.h" />
@@ -142,8 +144,10 @@ attrib +h SourceCode\gp1.log
     <ClCompile Include="GameLib\view_settings.cpp" />
     <ClCompile Include="GameLib\wnd_proc.cpp" />
     <ClCompile Include="SourceCode\background.cpp" />
+    <ClCompile Include="SourceCode\camera.cpp" />
     <ClCompile Include="SourceCode\Chase_enemy.cpp" />
     <ClCompile Include="SourceCode\cursor.cpp" />
+    <ClCompile Include="SourceCode\effect_player_afterimage.cpp" />
     <ClCompile Include="SourceCode\enemy.cpp" />
     <ClCompile Include="SourceCode\main.cpp" />
     <ClCompile Include="SourceCode\player.cpp" />

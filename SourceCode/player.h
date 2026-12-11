@@ -2,15 +2,21 @@
 
 #include "all.h"
 
+#define PLAYER_SCALE            (1.0f)          //プレイヤーのスケール
+#define PLAYER_TEX_W            (128.0f)        //プレイヤーの画像1つの幅
+#define PLAYER_TEX_H            (128.0f)        //プレイヤーの画像1つの高さ
+#define PLAYER_PIVOT_X          (64.0f)         //プレイヤーの横方向の中心
+#define PLAYER_PIVOT_Y          (64.0f)         //プレイヤーの縦方向の下端
+
 //移動
 #define PLYER_ACCEL             (0.8)
 #define PLYER_START_SPEED       (3.0f)
 #define PLYER_MAX_SPEED         (25.0f)
 
 //フック
-#define WIRE_ACCEL              (2.5f)
+#define WIRE_ACCEL              (1.5f)
 #define WIRE_START_SPEED        (5.0f)
-#define WIRE_MAX_SPEED          (25.0f)
+#define WIRE_MAX_SPEED          (20.0f)
 
 //ジャンプ
 #define PLAYER_JUMP_SPEED       (5.0f)             //ジャンプスピード

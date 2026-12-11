@@ -5,6 +5,7 @@
 #include "chase_enemy.h"
 #include "enemy.h"
 #include "cursor.h"
+#include "camera.h"
 
 //------< ’è” >----------------------------------------------------------------
 
@@ -27,6 +28,7 @@ void game_init()
 
 	//‚»‚ê‚¼‚ê‚Ìinit
 	BackGround_init();
+	//camera_init();
 	//terrain_init();
 	player_init();
 	//chase_enemy_init();

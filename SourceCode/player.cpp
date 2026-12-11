@@ -1,7 +1,7 @@
 ﻿#include "player.h"
-#include "enemy.h"
-#include "background.h"
+#include "camera.h"
 #include "cursor.h"
+#include "effect_player_afterimage.h"
 
 OBJ2D player;
 
@@ -19,27 +19,27 @@ float player_accel;                  //プレイヤー加速度
 float player_max_speed;              //プレイヤー最大スピード
 bool is_moving;                      //移動しているかどうか
 
-//フック
+//ワイヤー
 float player_Vec_x;              //
 float player_Vec_y;
 float hook_target_x = 0.0f;
 float hook_target_y = 0.0f;
 bool is_hooking;                     //ワイヤーを使っているかどうか
 
-//フック慣性用
+//ワイヤー慣性用
 float player_wire_moveSpeed = 0.0f;
 float player_wire_jumpSpeed = 0.0f;
 float release_boost;
 bool is_wire_inertia = false;
 
-//フック振り子
+//ワイヤー
 float wire_anchor_x = 0.0f;           //アンカーX座標位置
 float wire_anchor_y = 0.0f;	          //アンカーY座標位置
 
 
-//フックスピード
-float hook_speed;                    //ワイヤースピード
-float wire_start_speed;              //ワイヤー初期スピード
+//ワイヤースピード
+float wire_speed;                    //ワイヤースピード
+float wire_start_speed;              //ワイヤーの最小スピード
 float wire_accel;                    //ワイヤー加速度
 float wire_max_speed;                //ワイヤー最大スピード
 
@@ -71,12 +71,15 @@ float wire_dx;                       //支点から仮座標のX座標の長さ
 float wire_dy;                       //支点から仮座標のY座標の長さ
 float wire_dir_x;                    //支点からのX座標向き
 float wire_dir_y;                    //支点からのY座標向き
-float wire_out_speed;                 //支点から離れる向きの速さ
+float wire_out_speed;                //支点から離れる向きの速さ
 
+bool wire_dash = false;
 
 
 void player_init()
 {
+	afterimage_init();
+	
 	player_state = 0;
 	spin_angle = 0.0f;
 	is_moving = false;
@@ -103,9 +106,9 @@ void player_update()
 
 	case 1:
 		//初期設定
-		player.pos = { 800.0f, 800.0f };
-		player.scale = { 1.0f, 1.0f };
-		player.texSize = { 128, 128 };
+		player.pos = { 800.0f, 1000.0f };
+		player.scale = { PLAYER_SCALE, PLAYER_SCALE };
+		player.texSize = { PLAYER_TEX_W, PLAYER_TEX_H };
 		player.pivot = { 64, 64 };
 		player.color = { 1, 1, 1, 1 };
 		player.act = PLAYER_IDLE;
@@ -121,7 +124,9 @@ void player_update()
 		player_move();     //移動
 		player_jump();     //ジャンプ
 		player_wire();     //ワイヤー
-		player_act();
+		player_act();      //アニメーション
+
+		//camera_update(player.pos.x, player.pos.y);   //カメラ
 
 		break;
 	}
@@ -140,9 +145,12 @@ void player_move()
 		is_wire_inertia = false;
 
 		//アニメーションをRUNに変更
-		if (player.act != PLAYER_RUN && player.act != PLAYER_RUN_MAIN)
-		    player.act = PLAYER_RUN;
-
+		if (!is_jumping && !is_hooking)
+		{
+			if (player.act != PLAYER_RUN && player.act != PLAYER_RUN_MAIN)
+				player.act = PLAYER_RUN;
+		}
+		
 		//加速度を足し徐々に加速
 		if (player.moveSpeed <= 0.0f)
 			player.moveSpeed = player_start_speed;
@@ -160,9 +168,12 @@ void player_move()
 		is_wire_inertia = false;
 
 		//アニメーションをRUNに変更
-		if (player.act != PLAYER_RUN && player.act != PLAYER_RUN_MAIN)
-			player.act = PLAYER_RUN;
-
+		if (!is_jumping && !is_hooking)
+		{
+			if (player.act != PLAYER_RUN && player.act != PLAYER_RUN_MAIN)
+				player.act = PLAYER_RUN;
+		}
+		
 		//加速度を足し徐々に加速
 		if (player.moveSpeed >= 0.0f)
 			player.moveSpeed = -player_start_speed;
@@ -214,6 +225,10 @@ void player_wire()
 	{
 		is_wire_inertia = false;
 
+		wire_start_speed  = WIRE_START_SPEED;
+		wire_accel        = WIRE_ACCEL;
+		wire_max_speed    = WIRE_MAX_SPEED;
+		
 		//ワイヤーアニメーションに変更
 		if (player.act != PLAYER_WIRE && player.act != PLAYER_WIRE_MAIN)
 			player.act = PLAYER_WIRE;
@@ -252,7 +267,11 @@ void player_wire()
 		}
 
 		//ロープの巻き取り
-		wire_length -= reel_speed;
+		if (wire_speed <= 0.0f)
+			wire_speed = wire_start_speed;
+		else
+			wire_speed += wire_accel;
+		wire_length -= wire_speed;
 		if (wire_length < 0)
 			wire_length = 0;
 		
@@ -265,7 +284,6 @@ void player_wire()
 		else if (STATE(0) & PAD_LEFT)
 		    player_wire_moveSpeed -= swing_push;
 		
-
 		//次の仮の位置を保存(確認のため)
 		wire_next_x = player.pos.x + player_wire_moveSpeed;
 		wire_next_y = player.pos.y + player_wire_jumpSpeed;
@@ -314,24 +332,47 @@ void player_wire()
 		//ワイヤーのダッシュ(仮)
 		if (TRG(0) & PAD_TRG4)
 		{
-			player.pos.x = wire_anchor_x;
-			player.pos.y = wire_anchor_y;
+			wire_speed = 120;
+			wire_dash = true;
 		}
-	}
+		if (wire_dash)
+		{
+			afterimage_update();
+			afterimage_add(player.pos.x, player.pos.y);
+		}
+		if (wire_length == 0)
+		{
+			wire_dash = false;
+			for (int i = 0; i < MAX_AFTERMAGE; i++)
+			{
+				afterimage_clear[i] = 0;
+			}
+		}
+    }
 	else
 	{
 		//途中で離した瞬間の勢いで飛び出す
 		if (is_hooking)
 		{
 			is_hooking = false;
+			//wire_dash = false;
 
-			release_boost = 1.3f;
-			player.moveSpeed = player_wire_moveSpeed * release_boost;
-			player.jumpSpeed = player_wire_jumpSpeed * release_boost;
+			//ワイヤーを離した後の慣性
+			release_boost = 2.0f;
+			wire_speed *= 0.01f;
+			player.moveSpeed = player_wire_moveSpeed * release_boost* wire_speed;
+			player.jumpSpeed = player_wire_jumpSpeed * release_boost* wire_speed;
 			is_wire_inertia = true;
 
-			player_wire_moveSpeed = 0.0f;
-			player_wire_jumpSpeed = 0.0f;
+			
+
+			wire_speed = wire_start_speed;
+			
+			wire_dash = false;
+			for (int i = 0; i < MAX_AFTERMAGE; i++)
+			{
+				afterimage_clear[i] = 0;
+			}
 		}
 	}
 }
@@ -507,25 +548,27 @@ void player_act()
 
 void player_render()
 {
-	if(is_hooking)
-	    primitive::line(player.pos, cursor_pos);
-	
-	primitive::rect(player.pos.x - 64, player.pos.y - 64,
-		128, 128,
-		0,0,
-		0,
-		0,0,0);
+    //仮ワイヤー
+	if (is_hooking)
+	{
+		if (player.pos.x < wire_anchor_x)
+			primitive::line(player.pos.x+20, player.pos.y-30,cursor_pos.x, cursor_pos.y);
+		else if (player.pos.x > wire_anchor_x)
+			primitive::line(player.pos.x-20, player.pos.y-30,cursor_pos.x, cursor_pos.y);
+	}
+		
 	
 	sprite_render(
 		sprPlayer,
-		player.pos.x, player.pos.y,
+		player.pos.x- camera.x, player.pos.y- camera.y,
 		player.scale.x, player.scale.y,
 		player.texPos.x,player.texPos.y,
 		player.texSize.x, player.texSize.y,
 		player.pivot.x, player.pivot.y,
 		player.angle
 	);
+	afterimage_render(sprPlayer);
 	
-	debug::setString("player.act:%d", player.act);
+	debug::setString("wire_speed:%d", wire_speed);
 
 }
