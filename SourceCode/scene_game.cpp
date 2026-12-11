@@ -6,6 +6,7 @@
 #include "enemy.h"
 #include "cursor.h"
 #include "mapchip.h"
+#include "camera.h"
 
 //------< ’è” >----------------------------------------------------------------
 
@@ -31,9 +32,9 @@ void game_init()
 	//terrain_init();
 	square_init();
 	player_init();
-	//chase_enemy_init();
 	//enemy_init();
 	cursor_init();
+	camera_init();
 }
 
 //--------------------------------------
@@ -79,7 +80,7 @@ void game_update()
 void game_render()
 {
 	BackGround_render();
-	terrain_render(); 
+	//terrain_render(); 
 	square_render();
 	player_render();
 	//chase_enemy_render();

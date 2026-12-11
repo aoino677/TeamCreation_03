@@ -4,7 +4,7 @@
 
 #define PLAYER_SCALE            (1.0f)          //プレイヤーのスケール
 #define PLAYER_TEX_W            (128.0f)        //プレイヤーの画像1つの幅
-#define PLAYER_TEX_H            (128.0f)        //プレイヤーの画像1つの高さ
+#define PLAYER_TEX_H            (128.0f)        //プレイヤーの画像1つの高さw
 #define PLAYER_PIVOT_X          (64.0f)         //プレイヤーの横方向の中心
 #define PLAYER_PIVOT_Y          (64.0f)         //プレイヤーの縦方向の下端
 

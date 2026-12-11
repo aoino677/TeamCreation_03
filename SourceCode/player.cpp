@@ -126,7 +126,7 @@ void player_update()
 		player_wire();     //ワイヤー
 		player_act();      //アニメーション
 
-		//camera_update(player.pos.x, player.pos.y);   //カメラ
+		camera_update(player.pos.x, player.pos.y);   //カメラ
 
 		break;
 	}
@@ -552,15 +552,15 @@ void player_render()
 	if (is_hooking)
 	{
 		if (player.pos.x < wire_anchor_x)
-			primitive::line(player.pos.x+20, player.pos.y-30,cursor_pos.x, cursor_pos.y);
+			primitive::line(player.pos.x+20-camera.x, player.pos.y-30 - camera.y,cursor_pos.x - camera.x, cursor_pos.y - camera.y);
 		else if (player.pos.x > wire_anchor_x)
-			primitive::line(player.pos.x-20, player.pos.y-30,cursor_pos.x, cursor_pos.y);
+			primitive::line(player.pos.x-20 - camera.x, player.pos.y-30 - camera.y,cursor_pos.x - camera.x, cursor_pos.y - camera.y);
 	}
 		
 	
 	sprite_render(
 		sprPlayer,
-		player.pos.x, player.pos.y,
+		player.pos.x-camera.x, player.pos.y-camera.y,
 		player.scale.x, player.scale.y,
 		player.texPos.x,player.texPos.y,
 		player.texSize.x, player.texSize.y,

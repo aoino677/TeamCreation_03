@@ -1,4 +1,5 @@
 #include "background.h"
+#include "camera.h"
 
 OBJ2D background;
 Sprite* SPRbackground;
@@ -25,42 +26,24 @@ void BackGround_update()
 		break;
 	case 1:
 		background = {};
-		background.pos = { 0, 0 };
+		background.pos = { 1000, 0 };
 		background.scale = { 1.0f, 1.0f };
 		background.texSize = { BACKGROUND_TEX_X , BACKGROUND_TEX_Y };
 		background.color = { 1, 1, 1, 1 };
 
 		background_state++;
 		break;
-	case 2:
-		// ”wŒi1–‡•ªˆÚ“®‚µ‚½‚çˆÊ’u‚ð–ß‚·
-		if (background_x <= -SCREEN_W)
-		{
-			background_x = 0.0f;
-		}
-
-		break;
 	}
 }
 
 void BackGround_render()
 {
+	GameLib::clear(0.4f, 0.3f, 1.0f);
+	
 	// 1–‡–Ú
 	sprite_render(
 		SPRbackground,
-		background_x, background.pos.y,
-		background.scale.x, background.scale.y,
-		0, 0,
-		background.texSize.x, background.texSize.y,
-		0, 0,
-		ToRadian(0),
-		1, 1, 1, 1
-	);
-
-	// 2–‡–Ú
-	sprite_render(
-		SPRbackground,
-		background_x + SCREEN_W, background.pos.y,
+		background_x-camera.x, background.pos.y- camera.y,
 		background.scale.x, background.scale.y,
 		0, 0,
 		background.texSize.x, background.texSize.y,

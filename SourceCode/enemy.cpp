@@ -5,10 +5,13 @@
 OBJ2D enemy;
 
 //画像
-Sprite* sprEnemy;
+Sprite* sprEnemySoldierL;                    //兵隊画像（歩み1）
+Sprite* sprEnemySoldierR;
 
 //state
 int enemy_state;
+
+int difficulty = 1;
 
 
 void enemy_init()
@@ -18,7 +21,8 @@ void enemy_init()
 
 void enemy_deinit()
 {
-	safe_delete(sprEnemy);
+	safe_delete(sprEnemySoldierL);
+	safe_delete(sprEnemySoldierR);
 }
 
 void enemy_update()
@@ -27,7 +31,8 @@ void enemy_update()
 	{
 	case 0:
 		//画像読み込み
-		sprEnemy=sprite_load(L"Data/Images/enemy.png");
+		sprEnemySoldierL =sprite_load(L"Data/Images/soldierL.png");
+		sprEnemySoldierR =sprite_load(L"Data/Images/soldierR.png");
 
 		enemy_state++;
 		break;
@@ -46,25 +51,56 @@ void enemy_update()
 	
 	
 	case 2:
-		enemy_move();
 		
 		break;
 	}
 }
 
-void enemy_move()
+//難易度ごとのHP・スピード・攻撃力
+void get_enemy_status_by_difficulty(int type, int& hp, float& speed, int& attack)
 {
-	enemy.moveSpeed = player.moveSpeed * 2;
-	enemy.pos.x -= enemy.moveSpeed;
-	enemy.pos.x -= 10;
-	if (enemy.pos.x < 0)
-		enemy.pos.x = 2500;
+	// EASY
+	if (difficulty == 0)
+	{
+		if (type == ENEMY_TYPE_SOLDIER) { hp = 2;    speed = 3.8f; attack = 1; }
+
+	}
+	// NORMAL
+	else if (difficulty == 1)
+	{
+		if (type == ENEMY_TYPE_SOLDIER) { hp = 1;    speed = 8.0f; attack = 1; }
+		
+	}
+	// HARD
+	else if (difficulty == 2)
+	{
+		if (type == ENEMY_TYPE_SOLDIER) { hp = 5;    speed = 8.0f; attack = 2; }
+	}
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void enemy_render()
 {
 	sprite_render(
-		sprEnemy,
+		sprEnemySoldierL,
 		enemy.pos.x, enemy.pos.y,
 		enemy.scale.x, enemy.scale.y,
 		0, 0,

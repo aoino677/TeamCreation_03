@@ -3,7 +3,6 @@
 #include "camera.h"
 
 
-
 bool afterimage_exist[MAX_AFTERMAGE] = { false };
 float afterimage_pos_x[MAX_AFTERMAGE] = { 0 };
 float afterimage_pos_y[MAX_AFTERMAGE] = { 0 };

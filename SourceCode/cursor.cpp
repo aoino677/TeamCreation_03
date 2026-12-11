@@ -1,4 +1,5 @@
 #include "cursor.h"
+#include "camera.h"
 
 Sprite* sprCursor = nullptr;
 OBJ2D cursor;
@@ -65,7 +66,7 @@ void cursor_render()
 
     sprite_render(
         sprCursor,
-        cursor_posX, cursor_posY,
+        cursor_posX-camera.x, cursor_posY-camera.y,
         cursor.scale.x, cursor.scale.y,
         cursor.texPos.x, cursor.texPos.y,
         cursor.texSize.x, cursor.texSize.y,
