@@ -39,7 +39,7 @@ void square_update()
 		square.scale		= { SQUARE_SCALE_X, SQUARE_SCALE_Y };
 		square.texSize  = { SQUARE_TEX_X,    SQUARE_TEX_Y };
 		square.pivot		= { SQUARE_PIVOT_X, SQUARE_PIVOT_Y };
-		square.color		= { 1.0f, 1.0f, 1.0f, 1.0f };
+		square.color		= { 1.0f, 1.0f, 1.0f, 0.0f };
 
 		square_state++;
 		break;

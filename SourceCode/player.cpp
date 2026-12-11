@@ -110,7 +110,7 @@ void player_update()
 		player.scale = { PLAYER_SCALE, PLAYER_SCALE };
 		player.texSize = { PLAYER_TEX_W, PLAYER_TEX_H };
 		player.pivot = { 64, 64 };
-		player.color = { 1, 1, 1, 1 };
+		player.color = { 0, 0, 0, 1 };
 		player.act = PLAYER_IDLE;
 		
 		player_state++;
@@ -560,12 +560,13 @@ void player_render()
 	
 	sprite_render(
 		sprPlayer,
-		player.pos.x- camera.x, player.pos.y- camera.y,
+		player.pos.x, player.pos.y,
 		player.scale.x, player.scale.y,
 		player.texPos.x,player.texPos.y,
 		player.texSize.x, player.texSize.y,
 		player.pivot.x, player.pivot.y,
-		player.angle
+		player.angle, 
+		0, 0, 0, 1
 	);
 	afterimage_render(sprPlayer);
 	
