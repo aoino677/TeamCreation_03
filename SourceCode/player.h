@@ -36,7 +36,7 @@
 #define PLAYER_WIRE_MAIN        (7)
 
 
-
+extern bool is_jumping;
 extern OBJ2D player;
 
 void player_init();
