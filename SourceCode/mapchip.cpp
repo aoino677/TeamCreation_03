@@ -1,6 +1,7 @@
 #include "mapchip.h"
 #include "collision2D.h"
 #include "player.h"
+#include "camera.h"
 
 OBJ2D square;
 Sprite* sprsquare;
@@ -53,7 +54,7 @@ void square_render()
 {
 	sprite_render(
 		sprsquare,
-		square.pos.x, square.pos.y,
+		square.pos.x - camera.x, square.pos.y - camera.y,
 		square.scale.x, square.scale.y,
 		0, 0,
 		square.texSize.x, square.texSize.y,
@@ -76,29 +77,56 @@ void square_deinit()
 // プレイヤーと正方形の当たり判定
 void player_vs_square()
 {
-	// squareの当たり判定の左上座標を計算
-	// 基準点と拡大率、回収範囲を考慮する
-	posX_square = square.pos.x - (square.pivot.x * square.scale.x);
-	posY_square = square.pos.y - (square.pivot.y * square.scale.y);
-	// squareの当たり判定の横幅と高さを計算
-	LengthX_square = (square.texSize.x * square.scale.x);
-	LengthY_square = (square.texSize.y * square.scale.y);
-	// プレイヤーの画像の左上座標を計算
+	// squareの当たり判定の左上座標
+	posX_square = square.pos.x - (square.pivot.x * fabsf(square.scale.x));
+	posY_square = square.pos.y - (square.pivot.y * fabsf(square.scale.y));
+	// squareの横幅と高さ
+	LengthX_square = square.texSize.x * fabsf(square.scale.x);
+	LengthY_square = square.texSize.y * fabsf(square.scale.y);
+	// プレイヤーの左上座標
 	playerLeftUp = player.pos - VECTOR2{
-		player.pivot.x * player.scale.x,
-		player.pivot.y * player.scale.y
+		player.pivot.x * fabsf(player.scale.x),
+		player.pivot.y * fabsf(player.scale.y)
 	};
-	// プレイヤーの画像の横幅と高さを計算
-	playerLength = {
-		player.texSize.x * player.scale.x,
-		player.texSize.y * player.scale.y
+	// プレイヤーの横幅と高さ
+	playerLength = VECTOR2{
+		player.texSize.x * fabsf(player.scale.x),
+		player.texSize.y * fabsf(player.scale.y)
 	};
 	if (Collision2D::rect_vs_rect(
 		{ posX_square, posY_square },
 		{ LengthX_square , LengthY_square },
 		playerLeftUp, playerLength))
 	{
-		player.pos = { 1000 , 800 };
+		// 床に当たった場合
+		if (player.jumpSpeed > 0.0f && player.pos.y < posY_square + playerLength.y / 2)
+		{
+			player.pos.y = posY_square - playerLength.y / 2;
+			player.jumpSpeed = 0.0f;
+			player.angle = 0.0f;
+			is_jumping = false;
+		}
+		// 天井に当たった場合
+		else if (player.jumpSpeed < 0.0f && player.pos.y > posY_square + LengthY_square - playerLength.y / 2)
+		{
+			player.pos.y = posY_square + LengthY_square + playerLength.y / 2;
+
+			player.jumpSpeed = 0.0f;
+		}
+		// 右側の壁に当たった場合
+		else if (player.moveSpeed > 0.0f && player.pos.y > posY_square + playerLength.y / 2)
+		{
+			player.pos.x = posX_square - playerLength.x + player.pivot.x * fabsf(player.scale.x);
+
+			player.moveSpeed = 0.0f;
+		}
+		// 左側の壁に当たった場合
+		else if (player.moveSpeed < 0.0f && player.pos.y > posY_square + playerLength.y / 2)
+		{
+			player.pos.x = posX_square + LengthX_square + player.pivot.x * fabsf(player.scale.x);
+
+			player.moveSpeed = 0.0f;
+		}
 	}
 	
 }

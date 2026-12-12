@@ -26,6 +26,7 @@
 #define FULL_CIRCLE             (ToRadian(360.0f)) //1回転
 
 //アニメーション
+<<<<<<< HEAD
 enum 
 {
 	PLAYER_IDLE=0,
@@ -38,6 +39,19 @@ enum
 	PLAYER_WIRE_MAIN
 };
 
+=======
+#define PLAYER_IDLE             (0)
+#define PLAYER_IDLE_MAIN        (1)
+#define PLAYER_RUN              (2)
+#define PLAYER_RUN_MAIN         (3)
+#define PLAYER_JUMP             (4)
+#define PLAYER_JUMP_MAIN        (5)
+#define PLAYER_WIRE             (6)
+#define PLAYER_WIRE_MAIN        (7)
+
+
+extern bool is_jumping;
+>>>>>>> c6a01ab0c3aefce62ac5294ac9123fc5168e0091
 extern OBJ2D player;
 
 void player_init();

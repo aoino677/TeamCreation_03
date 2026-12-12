@@ -20,9 +20,9 @@ void title_init()
 	title_timer = 0;
 
 	// ゲーム開始時はWindows標準カーソルを非表示
-	while (ShowCursor(FALSE) >= 0)
+	/*while (ShowCursor(FALSE) >= 0)
 	{
-	}
+	}*/
 }
 
 //--------------------------------------
