@@ -10,6 +10,7 @@ struct OBJ2D
     VECTOR2 pivot{};                // 基準点
     float angle = 0;                // 回転角度
     VECTOR4 color{ 1,1,1,1 };       // 色（白）
+	VECTOR2 old_pos{};               // 前フレームの位置    
 
     
     float moveSpeed = 0;// キャラクターの移動速度

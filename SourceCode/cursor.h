@@ -16,3 +16,5 @@ void cursor_deinit();
 extern float cursor_posX;
 extern float cursor_posY;
 
+extern OBJ2D cursor;
+

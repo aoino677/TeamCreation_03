@@ -36,22 +36,33 @@ void cursor_update()
         cursor.texPos = { 0.0f,0.0f };
         cursor.texSize = { CURSOL_TEX_W,CURSOL_TEX_H };
         cursor.pivot = { CURSOL_PIVOT_X,CURSOL_PIVOT_Y };
-        cursor.color = { 1.0f, 1.0f, 1.0f, 1.0f };
+        cursor.color = { 0.0f, 1.0f, 0.0f, 1.0f };
         cursor_state++;
 
         // わざとbreakしない
 
     case 2:
     {
-        // マウスの位置を取得
+        // 移動前の座標を保存
+        cursor.old_pos = cursor.pos;
+
+        // マウスの位置を取得（画面座標）
         cursor_posX = (float)getCursorPosX();
         cursor_posY = (float)getCursorPosY();
 
-        // 取得した位置に画像を配置
+        // カーソル画像の中央を計算（画面座標）
+        float centerX = cursor_posX
+            + (cursor.texSize.x / 2.0f - cursor.pivot.x) * fabsf(cursor.scale.x);
+
+        float centerY = cursor_posY
+            + (cursor.texSize.y / 2.0f - cursor.pivot.y) * fabsf(cursor.scale.y);
+
+        // 画面座標からワールド座標に変換
         cursor.pos = {
-            cursor_posX,
-            cursor_posY
+            centerX + camera.x,
+            centerY + camera.y
         };
+
         break;
     }
     }
@@ -66,7 +77,8 @@ void cursor_render()
 
     sprite_render(
         sprCursor,
-        cursor_posX-camera.x, cursor_posY-camera.y,
+        cursor.pos.x - camera.x - (cursor.texSize.x / 2.0f - cursor.pivot.x) * fabsf(cursor.scale.x),
+        cursor.pos.y - camera.y - (cursor.texSize.y / 2.0f - cursor.pivot.y) * fabsf(cursor.scale.y),
         cursor.scale.x, cursor.scale.y,
         cursor.texPos.x, cursor.texPos.y,
         cursor.texSize.x, cursor.texSize.y,

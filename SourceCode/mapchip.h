@@ -14,3 +14,4 @@ void square_render();
 void square_deinit();
 
 void player_vs_square();
+void cursor_vs_square();
