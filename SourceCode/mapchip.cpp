@@ -36,7 +36,7 @@ void square_update()
 		break;
 	case 1:
 		square = {};
-		square.pos = { 0, 440 };
+		square.pos = { 500, 200 };
 		square.scale		= { SQUARE_SCALE_X, SQUARE_SCALE_Y };
 		square.texSize  = { SQUARE_TEX_X,    SQUARE_TEX_Y };
 		square.pivot		= { SQUARE_PIVOT_X, SQUARE_PIVOT_Y };
@@ -77,18 +77,18 @@ void square_deinit()
 // プレイヤーと正方形の当たり判定
 void player_vs_square()
 {
-	// squareの当たり判定の左上座標
+	//squareの当たり判定の左上座標
 	posX_square = square.pos.x - (square.pivot.x * fabsf(square.scale.x));
 	posY_square = square.pos.y - (square.pivot.y * fabsf(square.scale.y));
-	// squareの横幅と高さ
+	//squareの横幅と高さ
 	LengthX_square = square.texSize.x * fabsf(square.scale.x);
 	LengthY_square = square.texSize.y * fabsf(square.scale.y);
-	// プレイヤーの左上座標
+	//プレイヤーの左上座標
 	playerLeftUp = player.pos - VECTOR2{
 		player.pivot.x * fabsf(player.scale.x),
 		player.pivot.y * fabsf(player.scale.y)
 	};
-	// プレイヤーの横幅と高さ
+	//プレイヤーの横幅と高さ
 	playerLength = VECTOR2{
 		player.texSize.x * fabsf(player.scale.x),
 		player.texSize.y * fabsf(player.scale.y)
@@ -98,34 +98,63 @@ void player_vs_square()
 		{ LengthX_square , LengthY_square },
 		playerLeftUp, playerLength))
 	{
-		// 床に当たった場合
-		if (player.jumpSpeed > 0.0f && player.pos.y < posY_square + playerLength.y / 2)
+		//床に当たった場合
+		if (((player.jumpSpeed > 0.0f) || (is_hooking && player_wire_jumpSpeed > 0.0f)) && player.pos.y < posY_square + playerLength.y / 2)
 		{
 			player.pos.y = posY_square - playerLength.y / 2;
 			player.jumpSpeed = 0.0f;
 			player.angle = 0.0f;
 			is_jumping = false;
+
+			if (is_hooking)
+			{
+				player_wire_jumpSpeed = 0.0f;
+				wire_speed = wire_start_speed;
+				wire_dash = false;
+			}
 		}
-		// 天井に当たった場合
-		else if (player.jumpSpeed < 0.0f && player.pos.y > posY_square + LengthY_square - playerLength.y / 2)
+		//天井に当たった場合
+		else if (((player.jumpSpeed < 0.0f) || (is_hooking && player_wire_jumpSpeed < 0.0f)) && player.pos.y > posY_square + LengthY_square - playerLength.y / 2)
 		{
 			player.pos.y = posY_square + LengthY_square + playerLength.y / 2;
-
 			player.jumpSpeed = 0.0f;
+
+			if (is_hooking)
+			{
+				player_wire_jumpSpeed = 0.0f;
+				wire_speed = wire_start_speed;
+				wire_dash = false;
+			}
 		}
-		// 右側の壁に当たった場合
-		else if (player.moveSpeed > 0.0f && player.pos.y > posY_square + playerLength.y / 2)
+		//右側の壁に当たった場合
+		else if (((player.moveSpeed > 0.0f) || (is_hooking && player_wire_moveSpeed > 0.0f)) && player.pos.y > posY_square + playerLength.y / 2)
 		{
 			player.pos.x = posX_square - playerLength.x + player.pivot.x * fabsf(player.scale.x);
 
 			player.moveSpeed = 0.0f;
+
+			if (is_hooking)
+			{
+				player_wire_moveSpeed = 0.0f;
+				player_wire_jumpSpeed = 0.0f;
+				wire_speed = wire_start_speed;
+				wire_dash = false;
+			}
 		}
-		// 左側の壁に当たった場合
-		else if (player.moveSpeed < 0.0f && player.pos.y > posY_square + playerLength.y / 2)
+		//左側の壁に当たった場合
+		else if (((player.moveSpeed < 0.0f) || (is_hooking && player_wire_moveSpeed < 0.0f)) && player.pos.y > posY_square + playerLength.y / 2)
 		{
 			player.pos.x = posX_square + LengthX_square + player.pivot.x * fabsf(player.scale.x);
 
 			player.moveSpeed = 0.0f;
+
+			if (is_hooking)
+			{
+				player_wire_moveSpeed = 0.0f;
+				player_wire_jumpSpeed = 0.0f;
+				wire_speed = wire_start_speed;
+				wire_dash = false;
+			}
 		}
 	}
 	

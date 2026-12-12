@@ -36,7 +36,7 @@ void cursor_update()
         cursor.texPos = { 0.0f,0.0f };
         cursor.texSize = { CURSOL_TEX_W,CURSOL_TEX_H };
         cursor.pivot = { CURSOL_PIVOT_X,CURSOL_PIVOT_Y };
-        cursor.color = { 1.0f, 1.0f, 1.0f, 1.0f };
+        cursor.color = { 1.0f, 0.0f, 0.0f, 1.0f };
         cursor_state++;
 
         // ‚í‚´‚Æbreak‚µ‚È‚¢
