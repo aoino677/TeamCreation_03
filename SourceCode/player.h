@@ -14,9 +14,10 @@
 #define PLYER_MAX_SPEED         (25.0f)
 
 //フック
-#define WIRE_ACCEL              (1.5f)
+#define WIRE_MAX_LENGTH         (1000.0f)
+#define WIRE_ACCEL              (15.0f)
 #define WIRE_START_SPEED        (5.0f)
-#define WIRE_MAX_SPEED          (20.0f)
+#define WIRE_MAX_SPEED          (120.0f)
 
 //ジャンプ
 #define PLAYER_JUMP_SPEED       (5.0f)             //ジャンプスピード
@@ -26,6 +27,7 @@
 #define FULL_CIRCLE             (ToRadian(360.0f)) //1回転
 
 //アニメーション
+
 enum 
 {
 	PLAYER_IDLE=0,
@@ -37,6 +39,7 @@ enum
 	PLAYER_WIRE,
 	PLAYER_WIRE_MAIN
 };
+
 
 #define PLAYER_IDLE             (0)
 #define PLAYER_IDLE_MAIN        (1)
@@ -50,6 +53,12 @@ enum
 
 extern bool is_jumping;
 extern OBJ2D player;
+extern bool wire_dash;
+extern bool is_hooking;
+extern float player_wire_moveSpeed;
+extern float player_wire_jumpSpeed;
+extern float wire_start_speed;
+extern float wire_speed;
 
 void player_init();
 void player_deinit();

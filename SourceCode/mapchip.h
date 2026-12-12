@@ -14,4 +14,8 @@ void square_render();
 void square_deinit();
 
 void player_vs_square();
-void cursor_vs_square();
+
+extern float posX_square;
+extern float posY_square;
+extern float LengthX_square;
+extern float LengthY_square;
