@@ -114,7 +114,7 @@ void player_update()
 	case 1:
 		//初期設定
 		player.pos = { 800.0f, 1000.0f };
-		player.scale = { PLAYER_SCALE, PLAYER_SCALE };
+		player.scale = { PLAYER_SCALE, PLAYER_SCALE};
 		player.texSize = { PLAYER_TEX_W, PLAYER_TEX_H };
 		player.pivot = { 64, 64 };
 		player.color = { 0, 0, 0, 1 };
@@ -253,22 +253,22 @@ void player_wire()
 				wire_dir_x = wire_dx / wire_dist;
 				wire_dir_y = wire_dy / wire_dist;
 
+				hit_wall = true;
 				
-				
-				//プレイヤー位置からカーソル方向へstep(5.0f)ずつ進めて壁・天井との交点を探す
-				for (float d = 0.0f; d <= wire_dist; d += step)
-				{
-					check_x = player.pos.x + wire_dir_x * d;
-					check_y = player.pos.y + wire_dir_y * d;
+				////プレイヤー位置からカーソル方向へstep(5.0f)ずつ進めて壁・天井との交点を探す
+				//for (float d = 0.0f; d <= wire_dist; d += step)
+				//{
+				//	check_x = player.pos.x + wire_dir_x * d;
+				//	check_y = player.pos.y + wire_dir_y * d;
 
-					//checkがsquare内に入ったら当たった点とする
-					if (check_x >= posX_square && check_x <= posX_square + LengthX_square &&
-						check_y >= posY_square + 20.0f && check_y <= posY_square + LengthY_square)
-					{
-						hit_wall = true;
-						break;
-					}
-				}
+				//	//checkがsquare内に入ったら当たった点とする
+				//	if (check_x >= posX_square && check_x <= posX_square + LengthX_square &&
+				//		check_y >= posY_square + 20.0f && check_y <= posY_square + LengthY_square)
+				//	{
+				//		hit_wall = true;
+				//		break;
+				//	}
+				//}
 
 				//壁・天井にヒットした場合
 				if (hit_wall)
