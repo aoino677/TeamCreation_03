@@ -256,19 +256,19 @@ void player_wire()
 				hit_wall = true;
 				
 				////プレイヤー位置からカーソル方向へstep(5.0f)ずつ進めて壁・天井との交点を探す
-				//for (float d = 0.0f; d <= wire_dist; d += step)
-				//{
-				//	check_x = player.pos.x + wire_dir_x * d;
-				//	check_y = player.pos.y + wire_dir_y * d;
+				for (float d = 0.0f; d <= wire_dist; d += step)
+				{
+					check_x = player.pos.x + wire_dir_x * d;
+					check_y = player.pos.y + wire_dir_y * d;
 
-				//	//checkがsquare内に入ったら当たった点とする
-				//	if (check_x >= posX_square && check_x <= posX_square + LengthX_square &&
-				//		check_y >= posY_square + 20.0f && check_y <= posY_square + LengthY_square)
-				//	{
-				//		hit_wall = true;
-				//		break;
-				//	}
-				//}
+					//checkがsquare内に入ったら当たった点とする
+					/*if (check_x >= posX_square && check_x <= posX_square + LengthX_square &&
+						check_y >= posY_square + 20.0f && check_y <= posY_square + LengthY_square)
+					{
+						hit_wall = true;
+						break;
+					}*/
+				}
 
 				//壁・天井にヒットした場合
 				if (hit_wall)
@@ -677,8 +677,10 @@ void player_wire_render()
 	primitive::line(
 		sx,
 		sy,
-		sx + wire_dir_x * wire_out_speed,
-		sy + wire_dir_y * wire_out_speed
+		/*sx + wire_dir_x * wire_out_speed,
+		sy + wire_dir_y * wire_out_speed*/
+		check_x,
+		check_y
 	);
 }
 
