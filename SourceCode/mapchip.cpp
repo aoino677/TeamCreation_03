@@ -37,7 +37,7 @@ void square_update()
 		break;
 	case 1:
 		square = {};
-		square.pos = { 500, 200 };
+		square.pos = { 700, -200 };
 		square.scale		= { SQUARE_SCALE_X, SQUARE_SCALE_Y };
 		square.texSize  = { SQUARE_TEX_X,    SQUARE_TEX_Y };
 		square.pivot		= { SQUARE_PIVOT_X, SQUARE_PIVOT_Y };

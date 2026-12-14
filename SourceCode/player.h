@@ -14,7 +14,7 @@
 #define PLYER_MAX_SPEED         (25.0f)
 
 //ƒtƒbƒN
-#define WIRE_MAX_LENGTH         (1000.0f)
+#define WIRE_MAX_LENGTH         (1500.0f)
 #define WIRE_ACCEL              (15.0f)
 #define WIRE_START_SPEED        (5.0f)
 #define WIRE_MAX_SPEED          (120.0f)
