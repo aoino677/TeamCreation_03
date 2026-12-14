@@ -31,7 +31,7 @@ void cursor_update()
         cursor_state++;
     case 1:
         cursor = {};
-        cursor.pos = { 0.0f, 0.0f };
+        cursor.pos = { 100.0f, 0.0f };
         cursor.scale = { CURSOL_SCALE,CURSOL_SCALE };
         cursor.texPos = { 0.0f,0.0f };
         cursor.texSize = { CURSOL_TEX_W,CURSOL_TEX_H };
@@ -68,8 +68,8 @@ void cursor_render()
 
     sprite_render(
         sprCursor,
-        cursor.pos.x - camera.x - (cursor.texSize.x / 2.0f - cursor.pivot.x) * fabsf(cursor.scale.x),
-        cursor.pos.y - camera.y - (cursor.texSize.y / 2.0f - cursor.pivot.y) * fabsf(cursor.scale.y),
+        cursor.pos.x - camera.x,
+        cursor.pos.y - camera.y,
         cursor.scale.x, cursor.scale.y,
         cursor.texPos.x, cursor.texPos.y,
         cursor.texSize.x, cursor.texSize.y,

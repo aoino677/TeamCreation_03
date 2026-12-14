@@ -6,7 +6,7 @@
 
 OBJ2D player;
 
-//VECTOR2 cursor_pos{};
+VECTOR2 cursor_pos{};
 
 //画像
 Sprite* sprPlayer;                //プレイヤー画像
@@ -125,8 +125,8 @@ void player_update()
 
 	case 2:
 		//カーソルの位置
-		cursor_posX = static_cast<float>(getCursorPosX());
-		cursor_posY = static_cast<float>(getCursorPosY());
+		cursor_pos.x = static_cast<float>(getCursorPosX());
+		cursor_pos.y = static_cast<float>(getCursorPosY());
 
 		player_move();     //移動
 		player_jump();     //ジャンプ
@@ -142,8 +142,8 @@ void player_update()
 void player_move()
 {
 	player_start_speed = PLYER_START_SPEED;
-	player_accel       = PLYER_ACCEL;
-	player_max_speed   = PLYER_MAX_SPEED;
+	player_accel = PLYER_ACCEL;
+	player_max_speed = PLYER_MAX_SPEED;
 
 	//Dキーを押したとき
 	if (STATE(0) & PAD_RIGHT)
@@ -242,8 +242,8 @@ void player_wire()
 		if (!is_hooking)
 		{
 			//プレイヤーからカーソルまでの距離を計算
-			wire_dx = cursor_posX - player.pos.x;
-			wire_dy = cursor_posY - player.pos.y;
+			wire_dx = cursor_pos.x - player.pos.x;
+			wire_dy = cursor_pos.y - player.pos.y;
 			wire_dist = sqrtf(wire_dx * wire_dx + wire_dy * wire_dy);
 
 			//ゼロ除算防止と最大射程かをチェック
@@ -255,19 +255,19 @@ void player_wire()
 
 				hit_wall = true;
 				
-				//プレイヤー位置からカーソル方向へstep(5.0f)ずつ進めて壁・天井との交点を探す
+				////プレイヤー位置からカーソル方向へstep(5.0f)ずつ進めて壁・天井との交点を探す
 				for (float d = 0.0f; d <= wire_dist; d += step)
 				{
 					check_x = player.pos.x + wire_dir_x * d;
 					check_y = player.pos.y + wire_dir_y * d;
 
 					//checkがsquare内に入ったら当たった点とする
-					if (check_x >= posX_square && check_x <= posX_square + LengthX_square &&
+					/*if (check_x >= posX_square && check_x <= posX_square + LengthX_square &&
 						check_y >= posY_square + 20.0f && check_y <= posY_square + LengthY_square)
 					{
 						hit_wall = true;
 						break;
-					}
+					}*/
 				}
 
 				//壁・天井にヒットした場合
@@ -315,8 +315,8 @@ void player_wire()
 
 			if (TRG(0) & PAD_TRG4)
 			{
-				hook_target_x = cursor_posX;
-				hook_target_y = cursor_posY;
+				hook_target_x = cursor_pos.x;
+				hook_target_y = cursor_pos.y;
 				
 				wire_dx = hook_target_x - player.pos.x;
 				wire_dy = hook_target_y - player.pos.y;
@@ -388,8 +388,8 @@ void player_wire()
 			if (TRG(0) & PAD_TRG4)
 			{
 				//カーソル位置をターゲットに保存
-				hook_target_x = cursor_posX;
-				hook_target_y = cursor_posY;
+				hook_target_x = cursor_pos.x;
+				hook_target_y = cursor_pos.y;
 
 				wire_dx = hook_target_x - player.pos.x;
 				wire_dy = hook_target_y - player.pos.y;
@@ -677,8 +677,10 @@ void player_wire_render()
 	primitive::line(
 		sx,
 		sy,
-		sx + wire_dir_x * wire_out_speed,
-		sy + wire_dir_y * wire_out_speed
+		/*sx + wire_dir_x * wire_out_speed,
+		sy + wire_dir_y * wire_out_speed*/
+		check_x,
+		check_y
 	);
 }
 
