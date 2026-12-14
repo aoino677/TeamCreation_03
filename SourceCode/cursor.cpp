@@ -43,15 +43,17 @@ void cursor_update()
 
     case 2:
     {
+        // 移動前の座標を保存
+        cursor.old_pos = cursor.pos;
+
         // マウスの位置を取得
         cursor_posX = (float)getCursorPosX();
         cursor_posY = (float)getCursorPosY();
 
-        // 取得した位置に画像を配置
-        cursor.pos = {
-            cursor_posX,
-            cursor_posY
-        };
+        // 画面座標からワールド座標に変換
+        cursor.pos = { cursor_posX + camera.x + (cursor.texSize.x / 2.0f - cursor.pivot.x) * fabsf(cursor.scale.x),
+            cursor_posY + camera.y + (cursor.texSize.y / 2.0f - cursor.pivot.y) * fabsf(cursor.scale.y) };
+
         break;
     }
     }
@@ -66,7 +68,8 @@ void cursor_render()
 
     sprite_render(
         sprCursor,
-        cursor_posX-camera.x, cursor_posY-camera.y,
+        cursor.pos.x - camera.x - (cursor.texSize.x / 2.0f - cursor.pivot.x) * fabsf(cursor.scale.x),
+        cursor.pos.y - camera.y - (cursor.texSize.y / 2.0f - cursor.pivot.y) * fabsf(cursor.scale.y),
         cursor.scale.x, cursor.scale.y,
         cursor.texPos.x, cursor.texPos.y,
         cursor.texSize.x, cursor.texSize.y,
