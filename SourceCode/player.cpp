@@ -258,8 +258,8 @@ void player_wire()
 					//hit_wall = true;
 					
 					//checkがsquare内に入ったら当たった点とする
-					if (check_x >= posX_square && check_x <= posX_square + LengthX_square &&
-						check_y >= posY_square && check_y <= posY_square + LengthY_square)
+					if (check_x >= posX_square-20 && check_x <= posX_square+20 + LengthX_square &&
+						check_y >= posY_square-20 && check_y <= posY_square+20 + LengthY_square)
 					{
 						hit_wall = true;
 						break;

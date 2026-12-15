@@ -47,7 +47,7 @@ void square_update()
 		break;
 	case 2:
 		player_vs_square();
-		//cursor_vs_square();
+		cursor_vs_square();
 		break;
 	}
 }
@@ -157,46 +157,46 @@ void player_vs_square()
 	
 }
 
-//// カーソルと正方形の当たり判定
-//void cursor_vs_square()
-//{
-//	// squareの左上座標
-//	posX_square = square.pos.x - (square.pivot.x * fabsf(square.scale.x));
-//	posY_square = square.pos.y - (square.pivot.y * fabsf(square.scale.y));
-//
-//	// squareの横幅と高さ
-//	LengthX_square = square.texSize.x * fabsf(square.scale.x);
-//	LengthY_square = square.texSize.y * fabsf(square.scale.y);
-//
-//	// ブロックの右端と下端
-//	float right = posX_square + LengthX_square;
-//	float bottom = posY_square + LengthY_square;
-//
-//	// カーソルがブロックの中に入ったか判定
-//	if (Collision2D::point_in_rect(
-//		cursor.pos,
-//		{ posX_square, posY_square },
-//		{ LengthX_square, LengthY_square }))
-//	{
-//		// 右から入った場合
-//		if (cursor.old_pos.x >= right)
-//		{
-//			cursor.pos.x = right;
-//		}
-//		// 左から入った場合
-//		else if (cursor.old_pos.x <= posX_square)
-//		{
-//			cursor.pos.x = posX_square;
-//		}
-//		// 下から入った場合
-//		else if (cursor.old_pos.y >= bottom)
-//		{
-//			cursor.pos.y = bottom;
-//		}
-//		// 上から入った場合
-//		else if (cursor.old_pos.y <= posY_square)
-//		{
-//			cursor.pos.y = posY_square;
-//		}
-//	}
-//}
+// カーソルと正方形の当たり判定
+void cursor_vs_square()
+{
+	// squareの左上座標
+	posX_square = square.pos.x - (square.pivot.x * fabsf(square.scale.x));
+	posY_square = square.pos.y - (square.pivot.y * fabsf(square.scale.y));
+
+	// squareの横幅と高さ
+	LengthX_square = square.texSize.x * fabsf(square.scale.x);
+	LengthY_square = square.texSize.y * fabsf(square.scale.y);
+
+	// ブロックの右端と下端
+	float right = posX_square + LengthX_square;
+	float bottom = posY_square + LengthY_square;
+
+	// カーソルがブロックの中に入ったか判定
+	if (Collision2D::point_in_rect(
+		cursor.pos,
+		{ posX_square, posY_square },
+		{ LengthX_square, LengthY_square }))
+	{
+		// 右から入った場合
+		if (cursor.old_pos.x >= right)
+		{
+			cursor.pos.x = right;
+		}
+		// 左から入った場合
+		else if (cursor.old_pos.x <= posX_square)
+		{
+			cursor.pos.x = posX_square;
+		}
+		// 下から入った場合
+		else if (cursor.old_pos.y >= bottom)
+		{
+			cursor.pos.y = bottom;
+		}
+		// 上から入った場合
+		else if (cursor.old_pos.y <= posY_square)
+		{
+			cursor.pos.y = posY_square;
+		}
+	}
+}
