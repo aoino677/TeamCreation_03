@@ -125,8 +125,8 @@ void player_update()
 
 	case 2:
 		//カーソルの位置
-		cursor_pos.x = static_cast<float>(getCursorPosX());
-		cursor_pos.y = static_cast<float>(getCursorPosY());
+		cursor_pos.x = static_cast<float>(getCursorPosX()) + camera.x;
+		cursor_pos.y = static_cast<float>(getCursorPosY()) + camera.y;
 
 		player_move();     //移動
 		player_jump();     //ジャンプ
