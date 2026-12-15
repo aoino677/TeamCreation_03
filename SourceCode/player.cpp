@@ -6,8 +6,6 @@
 
 OBJ2D player;
 
-VECTOR2 cursor_pos{};
-
 //画像
 Sprite* sprPlayer;                //プレイヤー画像
 
@@ -72,15 +70,13 @@ float wire_dir_x;                    //支点からのX座標向き
 float wire_dir_y;                    //支点からのY座標向き
 float wire_out_speed;                //支点から離れる向きの速さ（描画の伸び量にも流用）
 
-bool wire_dash = false;
+bool wire_dash;
 
 //壁との当たり判定
 float step = 5.0f;
-float check_x = player.pos.x;
-float check_y = player.pos.y;
-bool hit_wall = false;
-
-void player_wire_render();
+float check_x;
+float check_y;
+bool hit_wall;
 
 void player_init()
 {
@@ -92,6 +88,7 @@ void player_init()
 	is_jumping = false;
 	is_hooking = false;
 	wire_dash = false;
+	hit_wall = false;
 	wire_out_speed = 0.0f;
 }
 
@@ -125,8 +122,7 @@ void player_update()
 
 	case 2:
 		//カーソルの位置
-		cursor_pos.x = static_cast<float>(getCursorPosX());
-		cursor_pos.y = static_cast<float>(getCursorPosY());
+		VECTOR2 cursorPos = { static_cast<float>(getCursorPosX()), static_cast<float>(getCursorPosY()) };
 
 		player_move();     //移動
 		player_jump();     //ジャンプ
@@ -142,8 +138,8 @@ void player_update()
 void player_move()
 {
 	player_start_speed = PLYER_START_SPEED;
-	player_accel = PLYER_ACCEL;
-	player_max_speed = PLYER_MAX_SPEED;
+	player_accel       = PLYER_ACCEL;
+	player_max_speed   = PLYER_MAX_SPEED;
 
 	//Dキーを押したとき
 	if (STATE(0) & PAD_RIGHT)
@@ -227,23 +223,23 @@ void player_move()
 
 void player_wire()
 {
+	//ダッシュ用の速度パラメータの読み込み
+	wire_start_speed = WIRE_START_SPEED;
+	wire_accel       = WIRE_ACCEL;
+	
+	
 	//右クリックを押している間
 	if (STATE(0) & PAD_START)
 	{
 		//ワイヤー操作中は慣性を解除
 		is_wire_inertia = false;
-
-		//ダッシュ用の速度パラメータの読み込み
-		wire_start_speed = WIRE_START_SPEED;
-		wire_accel = WIRE_ACCEL;
-		wire_max_speed = WIRE_MAX_SPEED;
-
+		
 		//ワイヤーを刺していない状態
 		if (!is_hooking)
 		{
 			//プレイヤーからカーソルまでの距離を計算
-			wire_dx = cursor_pos.x - player.pos.x;
-			wire_dy = cursor_pos.y - player.pos.y;
+			wire_dx = cursor.pos.x - player.pos.x;
+			wire_dy = cursor.pos.y - player.pos.y;
 			wire_dist = sqrtf(wire_dx * wire_dx + wire_dy * wire_dy);
 
 			//ゼロ除算防止と最大射程かをチェック
@@ -253,21 +249,21 @@ void player_wire()
 				wire_dir_x = wire_dx / wire_dist;
 				wire_dir_y = wire_dy / wire_dist;
 
-				hit_wall = true;
-				
-				////プレイヤー位置からカーソル方向へstep(5.0f)ずつ進めて壁・天井との交点を探す
+				//プレイヤー位置からカーソル方向へstep(5.0f)ずつ進めて壁・天井との交点を探す
 				for (float d = 0.0f; d <= wire_dist; d += step)
 				{
 					check_x = player.pos.x + wire_dir_x * d;
 					check_y = player.pos.y + wire_dir_y * d;
 
+					//hit_wall = true;
+					
 					//checkがsquare内に入ったら当たった点とする
-					/*if (check_x >= posX_square && check_x <= posX_square + LengthX_square &&
-						check_y >= posY_square + 20.0f && check_y <= posY_square + LengthY_square)
+					if (check_x >= posX_square && check_x <= posX_square + LengthX_square &&
+						check_y >= posY_square && check_y <= posY_square + LengthY_square)
 					{
 						hit_wall = true;
 						break;
-					}*/
+					}
 				}
 
 				//壁・天井にヒットした場合
@@ -281,7 +277,7 @@ void player_wire()
 					//最初に当たった座標をアンカーとして保存
 					wire_anchor_x = check_x;
 					wire_anchor_y = check_y;
-
+					
 					//アンカーがある方向へプレイヤーの左右の向きを合わせる
 					if (player.pos.x < wire_anchor_x)
 						player.scale.x = 1.0f;
@@ -310,25 +306,6 @@ void player_wire()
 			//ワイヤーアクション中のアニメーションへ切り替え
 			if (player.act != PLAYER_WIRE && player.act != PLAYER_WIRE_MAIN)
 				player.act = PLAYER_WIRE;
-
-			//カーソル位置を保存して高速自動ダッシュ開始
-
-			if (TRG(0) & PAD_TRG4)
-			{
-				hook_target_x = cursor_pos.x;
-				hook_target_y = cursor_pos.y;
-				
-				wire_dx = hook_target_x - player.pos.x;
-				wire_dy = hook_target_y - player.pos.y;
-				wire_dist = sqrtf(wire_dx * wire_dx + wire_dy * wire_dy);
-				
-				if (wire_dist > min_rope)
-				{
-					wire_speed = wire_start_speed * 3.0f;
-					wire_dash = true;
-				}
-
-			}
 
 			//重力を加える
 			player_wire_jumpSpeed += GRAVITY;
@@ -387,12 +364,8 @@ void player_wire()
 			//右クリックで現在カーソル位置へダッシュ
 			if (TRG(0) & PAD_TRG4)
 			{
-				//カーソル位置をターゲットに保存
-				hook_target_x = cursor_pos.x;
-				hook_target_y = cursor_pos.y;
-
-				wire_dx = hook_target_x - player.pos.x;
-				wire_dy = hook_target_y - player.pos.y;
+				wire_dx = wire_anchor_x - player.pos.x;
+				wire_dy = wire_anchor_y - player.pos.y;
 				wire_dist = sqrtf(wire_dx * wire_dx + wire_dy * wire_dy);
 
 				if (wire_dist > min_rope)
@@ -405,12 +378,12 @@ void player_wire()
 			//ダッシュ中は加速してターゲットへ進み、残像を更新
 			if (wire_dash)
 			{
-				wire_speed += wire_accel * 4.0f;
-				if (wire_speed > 120.0f)
-					wire_speed = 120.0f;
+				wire_speed += wire_accel;
+				if (wire_speed > WIRE_MAX_SPEED)
+					wire_speed = WIRE_MAX_SPEED;
 
-				wire_dx = hook_target_x - player.pos.x;
-				wire_dy = hook_target_y - player.pos.y;
+				wire_dx = wire_anchor_x - player.pos.x;
+				wire_dy = wire_anchor_y- player.pos.y;
 				wire_dist = sqrtf(wire_dx * wire_dx + wire_dy * wire_dy);
 
 				//目標付近に到達したらダッシュ終了
@@ -440,6 +413,7 @@ void player_wire()
 					afterimage_update();
 					afterimage_add(player.pos.x, player.pos.y);
 				}
+				
 			}
 		}
 	}
@@ -637,58 +611,13 @@ void player_act()
 	}
 }
 
-void player_wire_render()
-{
-	if (!is_hooking)
-	{
-		wire_out_speed = 0.0f;
-		return;
-	}
-
-	//始点
-	float sx = player.pos.x - camera.x;
-	float sy = player.pos.y - 30.0f - camera.y;
-
-	//終点
-	float tx = wire_anchor_x - camera.x;
-	float ty = wire_anchor_y - camera.y;
-
-	wire_dx = tx - sx;
-	wire_dy = ty - sy;
-	wire_dist = sqrtf(wire_dx * wire_dx + wire_dy * wire_dy);
-
-	if (wire_dist <= 0.0001f)
-		return;
-
-	wire_dir_x = wire_dx / wire_dist;
-	wire_dir_y = wire_dy / wire_dist;
-
-	//伸びる長さを更新
-	if (wire_out_speed > wire_dist)
-		wire_out_speed = wire_dist;
-
-	if (wire_out_speed < wire_dist)
-	{
-		wire_out_speed += 120.0f;
-		if (wire_out_speed > wire_dist)
-			wire_out_speed = wire_dist;
-	}
-
-	primitive::line(
-		sx,
-		sy,
-		/*sx + wire_dir_x * wire_out_speed,
-		sy + wire_dir_y * wire_out_speed*/
-		check_x,
-		check_y
-	);
-}
-
 void player_render()
 {
 	//仮ワイヤー
-	player_wire_render();
+	if(is_hooking)
+	    primitive::line(player.pos.x - camera.x, player.pos.y - camera.y,wire_anchor_x - camera.x, wire_anchor_y - camera.y);
 
+	//プレイヤー描画
 	sprite_render(
 		sprPlayer,
 		player.pos.x - camera.x, player.pos.y - camera.y,
@@ -697,9 +626,8 @@ void player_render()
 		player.texSize.x, player.texSize.y,
 		player.pivot.x, player.pivot.y,
 		player.angle,
-		0, 0, 0, 1
-	);
+		player.color.x,player.color.y, player.color.z, player.color.w);
+	
+	//残像描画
 	afterimage_render(sprPlayer);
-
-	debug::setString("wire_speed:%.1f", wire_speed);
 }
