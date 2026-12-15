@@ -45,12 +45,12 @@ void enemy_update()
 
 	case 1:
 		//初期設定
-		enemy.pos = { 500.0f, 650.0f };//位置
-		enemy.scale = { 0.5, 0.5 };  //スケール
-		enemy.texPos = { 0,0 };        //画像位置
-		enemy.texSize = { 80,192 };   //画像サイズ
-		enemy.pivot = { 0,0 };        //基準点
-		enemy.color = { 1,1,1,1 };     //色
+		enemy.pos = {500.0f, 650.0f};//位置
+		enemy.scale = {0.5, 0.5};  //スケール
+		enemy.texPos = {0,0};        //画像位置
+		enemy.texSize = {80,192};   //画像サイズ
+		enemy.pivot = {0,0};        //基準点
+		enemy.color = {1,1,1,1};     //色
 
 		enemy_state++;
 		break;
@@ -65,7 +65,11 @@ void enemy_update()
 
 void enemy_move()
 {
+
+
 	enemy.pos.x++;
+
+
 }
 
 
@@ -93,17 +97,24 @@ void get_enemy_status_by_difficulty(int type, int& hp, float& speed, int& attack
 
 void player_vs_enemy()
 {
+
+
 	//squareの当たり判定の左上座標
 	posX_enemy = enemy.pos.x - (enemy.pivot.x * fabsf(enemy.scale.x));
 	posY_enemy = enemy.pos.y - (enemy.pivot.y * fabsf(enemy.scale.y));
 	//squareの横幅と高さ
 	LengthX_enemy = enemy.texSize.x * fabsf(enemy.scale.x);
 	LengthY_enemy = enemy.texSize.y * fabsf(enemy.scale.y);
+
+
+
 }
 
 
 void enemy_render()
 {
+
+
 	sprite_render(
 		sprEnemySoldierL,
 		enemy.pos.x - camera.x, enemy.pos.y - camera.y,
@@ -111,6 +122,6 @@ void enemy_render()
 		0, 0,
 		enemy.texSize.x, enemy.texSize.y,
 		enemy.pivot.x, enemy.pivot.y,
-		enemy.angle
-	);
+		enemy.angle);
+
 }

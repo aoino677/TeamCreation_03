@@ -78,7 +78,7 @@ void rect_update()
 		player_vs_rect(rectangle);
 
 		cursor_vs_rect(square);
-		cursor_vs_rect(rectangle);
+	    cursor_vs_rect(rectangle);
 		break;
 	}
 }
