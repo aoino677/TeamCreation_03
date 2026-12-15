@@ -32,7 +32,7 @@ void game_init()
 	//terrain_init();
 	square_init();
 	player_init();
-	//enemy_init();
+	enemy_init();
 	cursor_init();
 	camera_init();
 }
@@ -65,7 +65,7 @@ void game_update()
 		//terrain_update();
 		player_update(); 
 	    //chase_enemy_update();
-		//enemy_update();
+		enemy_update();
 		cursor_update();
 		square_update();
 		break;
@@ -84,7 +84,7 @@ void game_render()
 	square_render();
 	player_render();
 	//chase_enemy_render();
-	//enemy_render();
+	enemy_render();
 	cursor_render();
 }
 
@@ -97,7 +97,7 @@ void game_deinit()
 	terrain_deinit();
 	player_deinit();
 	//chase_enemy_deinit();
-	//enemy_deinit();
+	enemy_deinit();
 	cursor_deinit();
 	square_deinit();
 }
