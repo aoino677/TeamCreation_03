@@ -1,4 +1,5 @@
 ﻿#include "player.h"
+#include "enemy.h"
 #include "camera.h"
 #include "cursor.h"
 #include "mapchip.h"
@@ -76,7 +77,8 @@ bool wire_dash;
 float step = 5.0f;
 float check_x;
 float check_y;
-bool hit_wall;
+bool hit;
+bool hit_enemy;
 
 void player_init()
 {
@@ -88,7 +90,7 @@ void player_init()
 	is_jumping = false;
 	is_hooking = false;
 	wire_dash = false;
-	hit_wall = false;
+	hit = false;
 	wire_out_speed = 0.0f;
 }
 
@@ -111,7 +113,7 @@ void player_update()
 	case 1:
 		//初期設定
 		player.pos = { 800.0f, 1000.0f };
-		player.scale = { PLAYER_SCALE, PLAYER_SCALE};
+		player.scale = { PLAYER_SCALE, PLAYER_SCALE };
 		player.texSize = { PLAYER_TEX_W, PLAYER_TEX_H };
 		player.pivot = { 64, 64 };
 		player.color = { 0, 0, 0, 1 };
@@ -138,8 +140,8 @@ void player_update()
 void player_move()
 {
 	player_start_speed = PLYER_START_SPEED;
-	player_accel       = PLYER_ACCEL;
-	player_max_speed   = PLYER_MAX_SPEED;
+	player_accel = PLYER_ACCEL;
+	player_max_speed = PLYER_MAX_SPEED;
 
 	//Dキーを押したとき
 	if (STATE(0) & PAD_RIGHT)
@@ -225,15 +227,14 @@ void player_wire()
 {
 	//ダッシュ用の速度パラメータの読み込み
 	wire_start_speed = WIRE_START_SPEED;
-	wire_accel       = WIRE_ACCEL;
-	
-	
+	wire_accel = WIRE_ACCEL;
+
 	//右クリックを押している間
 	if (STATE(0) & PAD_START)
 	{
 		//ワイヤー操作中は慣性を解除
 		is_wire_inertia = false;
-		
+
 		//ワイヤーを刺していない状態
 		if (!is_hooking)
 		{
@@ -255,29 +256,35 @@ void player_wire()
 					check_x = player.pos.x + wire_dir_x * d;
 					check_y = player.pos.y + wire_dir_y * d;
 
-					//hit_wall = true;
-					
 					//checkがsquare内に入ったら当たった点とする
-					if (check_x >= posX_square-20 && check_x <= posX_square+20 + LengthX_square &&
-						check_y >= posY_square-20 && check_y <= posY_square+20 + LengthY_square)
+					if (check_x >= posX_square - 20 && check_x <= posX_square + 20 + LengthX_square &&
+						check_y >= posY_square - 20 && check_y <= posY_square + 20 + LengthY_square)
 					{
-						hit_wall = true;
+						hit = true;
+						break;
+					}
+
+					if (check_x >= posX_enemy - 20 && check_x <= posX_enemy + LengthX_enemy &&
+						check_y >= posY_enemy - 20 && check_y <= posY_enemy + LengthY_enemy)
+					{
+						hit = true;
+						hit_enemy = true;
 						break;
 					}
 				}
 
 				//壁・天井にヒットした場合
-				if (hit_wall)
+				if (hit)
 				{
 					is_hooking = true;
 					is_jumping = false;
 					player.angle = 0.0f;
-					wire_out_speed = 0.0f; 
+					wire_out_speed = 0.0f;
 
 					//最初に当たった座標をアンカーとして保存
 					wire_anchor_x = check_x;
 					wire_anchor_y = check_y;
-					
+
 					//アンカーがある方向へプレイヤーの左右の向きを合わせる
 					if (player.pos.x < wire_anchor_x)
 						player.scale.x = 1.0f;
@@ -297,12 +304,20 @@ void player_wire()
 					wire_speed = 0.0f;
 					wire_dash = false;
 				}
+
 			}
 		}
 
 		//ワイヤーが刺さっている状態
 		if (is_hooking)
 		{
+			//敵にヒットした場合
+			if (hit_enemy)
+			{
+				wire_anchor_x = enemy.pos.x + 20;
+				wire_anchor_y = enemy.pos.y + 48;
+			}
+
 			//ワイヤーアクション中のアニメーションへ切り替え
 			if (player.act != PLAYER_WIRE && player.act != PLAYER_WIRE_MAIN)
 				player.act = PLAYER_WIRE;
@@ -383,7 +398,7 @@ void player_wire()
 					wire_speed = WIRE_MAX_SPEED;
 
 				wire_dx = wire_anchor_x - player.pos.x;
-				wire_dy = wire_anchor_y- player.pos.y;
+				wire_dy = wire_anchor_y - player.pos.y;
 				wire_dist = sqrtf(wire_dx * wire_dx + wire_dy * wire_dy);
 
 				//目標付近に到達したらダッシュ終了
@@ -410,10 +425,10 @@ void player_wire()
 					player.pos.y += wire_dir_y * wire_speed;
 					wire_length = wire_dist - wire_speed;
 
+					//残像
 					afterimage_update();
 					afterimage_add(player.pos.x, player.pos.y);
 				}
-				
 			}
 		}
 	}
@@ -431,7 +446,8 @@ void player_wire()
 
 			//ワイヤー関連の状態・残像を初期化
 			is_hooking = false;
-			hit_wall = false;
+			hit = false;
+			hit_enemy = false;
 			wire_out_speed = 0.0f;
 			wire_speed = wire_start_speed;
 			wire_dash = false;
@@ -614,8 +630,8 @@ void player_act()
 void player_render()
 {
 	//仮ワイヤー
-	if(is_hooking)
-	    primitive::line(player.pos.x - camera.x, player.pos.y - camera.y,wire_anchor_x - camera.x, wire_anchor_y - camera.y);
+	if (is_hooking)
+		primitive::line(player.pos.x - camera.x, player.pos.y - camera.y, wire_anchor_x - camera.x, wire_anchor_y - camera.y);
 
 	//プレイヤー描画
 	sprite_render(
@@ -626,8 +642,8 @@ void player_render()
 		player.texSize.x, player.texSize.y,
 		player.pivot.x, player.pivot.y,
 		player.angle,
-		player.color.x,player.color.y, player.color.z, player.color.w);
-	
+		player.color.x, player.color.y, player.color.z, player.color.w);
+
 	//残像描画
 	afterimage_render(sprPlayer);
 }
