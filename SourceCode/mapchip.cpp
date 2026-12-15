@@ -48,7 +48,7 @@ void rect_update()
 	case 1:
 		// ê≥ï˚å`ÇÃèâä˙ê›íË
 		square = {};
-		square.pos		= { 800, 250 };
+		square.pos		= { 800, -200 };
 		square.scale		= { SQUARE_SCALE_X, SQUARE_SCALE_Y };
 		square.texSize  = { SQUARE_TEX_X,    SQUARE_TEX_Y };
 		square.pivot		= { SQUARE_PIVOT_X, SQUARE_PIVOT_Y };

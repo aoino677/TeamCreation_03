@@ -3,7 +3,7 @@
 #include "camera.h"
 #include "background.h"
 
-OBJ2D enemy;
+OBJ2D enemy[ENEMY_MAX];
 
 //画像
 Sprite* sprEnemySoldierL;                    //兵隊画像（歩み1）
@@ -14,10 +14,10 @@ int enemy_state;
 
 int difficulty = 1;
 
-float posX_enemy;
-float posY_enemy;
-float LengthX_enemy;
-float LengthY_enemy;
+float posX_enemy[ENEMY_MAX];
+float posY_enemy[ENEMY_MAX];
+float LengthX_enemy[ENEMY_MAX];
+float LengthY_enemy[ENEMY_MAX];
 
 
 void enemy_init()
@@ -45,12 +45,16 @@ void enemy_update()
 
 	case 1:
 		//初期設定
-		enemy.pos = {500.0f, 650.0f};//位置
-		enemy.scale = {0.5, 0.5};  //スケール
-		enemy.texPos = {0,0};        //画像位置
-		enemy.texSize = {80,192};   //画像サイズ
-		enemy.pivot = {0,0};        //基準点
-		enemy.color = {1,1,1,1};     //色
+		for (int i = 0; i < ENEMY_MAX; i++)
+		{
+			enemy[i].pos = { 200.0f*i, 650.0f };//位置
+			enemy[i].scale = { 0.5, 0.5 };  //スケール
+			enemy[i].texPos = { 0,0 };        //画像位置
+			enemy[i].texSize = { 80,192 };   //画像サイズ
+			enemy[i].pivot = { 0,0 };        //基準点
+			enemy[i].color = { 1,1,1,1 };     //色
+		}
+		
 
 		enemy_state++;
 		break;
@@ -65,11 +69,11 @@ void enemy_update()
 
 void enemy_move()
 {
-
-
-	enemy.pos.x++;
-
-
+	for (int i = 0; i < ENEMY_MAX; i++)
+	{
+		enemy[i].pos.x++;
+	}
+	
 }
 
 
@@ -97,31 +101,39 @@ void get_enemy_status_by_difficulty(int type, int& hp, float& speed, int& attack
 
 void player_vs_enemy()
 {
-
-
-	//squareの当たり判定の左上座標
-	posX_enemy = enemy.pos.x - (enemy.pivot.x * fabsf(enemy.scale.x));
-	posY_enemy = enemy.pos.y - (enemy.pivot.y * fabsf(enemy.scale.y));
-	//squareの横幅と高さ
-	LengthX_enemy = enemy.texSize.x * fabsf(enemy.scale.x);
-	LengthY_enemy = enemy.texSize.y * fabsf(enemy.scale.y);
-
-
-
+	for (int i = 0; i < ENEMY_MAX; i++)
+	{
+		//squareの当たり判定の左上座標
+		posX_enemy[i] = enemy[i].pos.x - (enemy[i].pivot.x * fabsf(enemy[i].scale.x));
+		posY_enemy[i] = enemy[i].pos.y - (enemy[i].pivot.y * fabsf(enemy[i].scale.y));
+		//squareの横幅と高さ
+		LengthX_enemy[i] = enemy[i].texSize.x * fabsf(enemy[i].scale.x);
+		LengthY_enemy[i] = enemy[i].texSize.y * fabsf(enemy[i].scale.y);
+	}
+	
+	
 }
-
 
 void enemy_render()
 {
+	
+	
+	for (int i = 0; i < ENEMY_MAX; i++)
+	{
+		float left = (posX_enemy[i] - 20.0f) - camera.x;
+		float top = (posY_enemy[i] - 20.0f) - camera.y;
+		float width = LengthX_enemy[i] + 40.0f; 
+		float height = LengthY_enemy[i] + 40.0f;
 
-
-	sprite_render(
-		sprEnemySoldierL,
-		enemy.pos.x - camera.x, enemy.pos.y - camera.y,
-		enemy.scale.x, enemy.scale.y,
-		0, 0,
-		enemy.texSize.x, enemy.texSize.y,
-		enemy.pivot.x, enemy.pivot.y,
-		enemy.angle);
-
+		primitive::rect(left, top, width, height);
+		
+		sprite_render(
+			sprEnemySoldierL,
+			enemy[i].pos.x - camera.x, enemy[i].pos.y - camera.y,
+			enemy[i].scale.x, enemy[i].scale.y,
+			0, 0,
+			enemy[i].texSize.x, enemy[i].texSize.y,
+			enemy[i].pivot.x, enemy[i].pivot.y,
+			enemy[i].angle);
+	}
 }

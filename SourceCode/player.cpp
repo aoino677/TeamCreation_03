@@ -5,80 +5,67 @@
 #include "mapchip.h"
 #include "effect_player_afterimage.h"
 
+//プレイヤー本体
 OBJ2D player;
+Sprite* sprPlayer;                   //プレイヤー画像
+int player_state;                    //プレイヤー更新のステート
 
-//画像
-Sprite* sprPlayer;                //プレイヤー画像
+//通常移動（左右歩行・慣性）
+float player_start_speed;            //初期移動速度
+float player_accel;                  //移動の加速度
+float player_max_speed;              //移動時の最大速度
 
-//state
-int player_state;
+//ワイヤー基本状態・慣性
+bool is_hooking;                     //ワイヤーが刺さっているかどうか
 
-//移動
-float player_start_speed;            //プレイヤー初期スピード          
-float player_accel;                  //プレイヤー加速度
-float player_max_speed;              //プレイヤー最大スピード
-bool is_moving;                      //移動しているかどうか
+float player_wire_moveSpeed = 0.0f;  //ワイヤー振り子のX方向速度
+float player_wire_jumpSpeed = 0.0f;  //ワイヤー振り子のY方向速度
+float release_boost;                 //ワイヤーを離した瞬間に速度へ掛ける倍率
+bool is_wire_inertia = false;        //ワイヤー離脱直後の慣性移動中かどうか
 
-//ワイヤー
-float player_Vec_x;              //
-float player_Vec_y;
-float hook_target_x = 0.0f;
-float hook_target_y = 0.0f;
-bool is_hooking;                     //ワイヤーを使っているかどうか
+//ワイヤーの支点・リール・振り子計算
+float wire_anchor_x = 0.0f;          //ワイヤーの刺さったアンカーのX座標
+float wire_anchor_y = 0.0f;          //ワイヤーの刺さったアンカーのY座標
 
-//ワイヤー慣性用
-float player_wire_moveSpeed = 0.0f;
-float player_wire_jumpSpeed = 0.0f;
-float release_boost;
-bool is_wire_inertia = false;
+float wire_speed;                    //ワイヤーダッシュ時の現在移動速度
+float wire_start_speed;              //ワイヤーダッシュの初期速度
+float wire_accel;                    //ワイヤーダッシュの加速度
 
-//ワイヤー
-float wire_anchor_x = 0.0f;           //アンカーX座標位置
-float wire_anchor_y = 0.0f;	          //アンカーY座標位置
+float min_rope = 5.0f;               //ロープの最小長さ
+float swing_push = 0.2f;             //フック中のブランコ加速力
 
-//ワイヤースピード
-float wire_speed;                    //ワイヤースピード
-float wire_start_speed;              //ワイヤーの最小スピード
-float wire_accel;                    //ワイヤー加速度
-float wire_max_speed;                //ワイヤー最大スピード
+float wire_length = 0.0f;            //現在のロープの長さ
+float wire_length_x;                 //初期ロープ算出用のX差分
+float wire_length_y;                 //初期ロープ算出用のY差分
 
-//ワイヤーリール
-float reel_speed = 10.0f;            //1フレームごとにロープが短くなる量
-float min_rope = 5.0f;              //巻き取りの最小長さ
-float swing_push = 0.2f;             //キーを押したときの左右に漕ぐ力
+float wire_pull;                     //ロープ超過時に支点側へ引き戻す補正量
 
-//ジャンプ・回転
-int spin_dir = 0;                    //回転方向
-float full_circle;                   //1回転(360度)
-float spin_angle;                    //左右の回転値
-float angle_step;                    //1フレームごとの回転値
-float spun_angle;                    //合計回転角度
-bool is_jumping;                     //ジャンプしているかどうか
+float wire_next_x;                   //振り子計算用の仮の次X座標
+float wire_next_y;                   //振り子計算用の仮の次Y座標
 
-float wire_length = 0.0f;            //ワイヤーの長さ
-float wire_length_x;                 //ワイヤーのX座標の長さ
-float wire_length_y;                 //ワイヤーのY座標の長さ
+float wire_dist;                     //2点間の距離
+float wire_dx;                       //2点間のX距離
+float wire_dy;                       //2点間のY距離
+float wire_dir_x;                    //正規化したX方向ベクトル
+float wire_dir_y;                    //正規化したY方向ベクトル
 
-float wire_pull;                     //ワイヤーの引く強さ
+bool wire_dash;                      //ワイヤーで支点へ向かってダッシュ中かどうか
 
-float wire_next_x;                   //確認用仮X座標
-float wire_next_y;                   //確認用仮Y座標
+//ジャンプ・空中回転
+int spin_dir = 0;                    //ジャンプ回転の向き
+float full_circle;                   //1回転のラジアン値
+float spin_angle;                    //現在の累積回転角度（向き込み）
+float angle_step;                    //1フレームごとの回転角度ステップ
+float spun_angle;                    //回転した合計角度の絶対量
+bool is_jumping;                     //ジャンプ中かどうか
 
-float wire_dist;                     //支点から仮座標の距離
-float wire_dx;                       //支点から仮座標のX座標の長さ
-float wire_dy;                       //支点から仮座標のY座標の長さ
-float wire_dir_x;                    //支点からのX座標向き
-float wire_dir_y;                    //支点からのY座標向き
-float wire_out_speed;                //支点から離れる向きの速さ（描画の伸び量にも流用）
-
-bool wire_dash;
-
-//壁との当たり判定
-float step = 5.0f;
-float check_x;
-float check_y;
-bool hit;
-bool hit_enemy;
+//ワイヤー到達判定・敵ヒット管理
+float step = 5.0f;                   //ワイヤー判定を前進させる刻み幅
+float check_x;                       //判定チェック中の現在X座標
+float check_y;                       //判定チェック中の現在Y座標
+bool hit;                            //ワイヤーの判定ラインが何かに当たったか
+bool hit_enemy;                      //ワイヤーが敵にヒットしたか
+int hit_enemy_idx;                   //ワイヤーがヒットした敵の配列インデックス
 
 void player_init()
 {
@@ -86,12 +73,12 @@ void player_init()
 
 	player_state = 0;
 	spin_angle = 0.0f;
-	is_moving = false;
 	is_jumping = false;
 	is_hooking = false;
 	wire_dash = false;
 	hit = false;
-	wire_out_speed = 0.0f;
+	hit_enemy = false;
+	hit_enemy_idx = -1;
 }
 
 void player_deinit()
@@ -146,7 +133,6 @@ void player_move()
 	//Dキーを押したとき
 	if (STATE(0) & PAD_RIGHT)
 	{
-		is_moving = true;
 		is_wire_inertia = false;
 
 		//アニメーションをRUNに変更
@@ -169,7 +155,6 @@ void player_move()
 	//Aキーを押したとき
 	else if (STATE(0) & PAD_LEFT)
 	{
-		is_moving = true;
 		is_wire_inertia = false;
 
 		//アニメーションをRUNに変更
@@ -192,8 +177,6 @@ void player_move()
 	//移動していない時
 	else
 	{
-		is_moving = false;
-
 		//アニメーションをIDLEに変更
 		if (!is_jumping && !is_hooking)
 		{
@@ -256,20 +239,25 @@ void player_wire()
 					check_x = player.pos.x + wire_dir_x * d;
 					check_y = player.pos.y + wire_dir_y * d;
 
-					// 四角形に当たったか判定
+					//四角形に当たったかどうか判定
 					if (wire_vs_rect(square, check_x, check_y) ||
 						wire_vs_rect(rectangle, check_x, check_y))
 					{
 						hit = true;
 						break;
 					}
-
-					if (check_x >= posX_enemy - 20 && check_x <= posX_enemy + LengthX_enemy &&
-						check_y >= posY_enemy - 20 && check_y <= posY_enemy + LengthY_enemy)
+					
+					//checkがsquare内に入ったら当たった点とする
+					for (int i = 0; i < ENEMY_MAX; i++)
 					{
-						hit = true;
-						hit_enemy = true;
-						break;
+						if (check_x >= posX_enemy[i] - 20 && check_x <= posX_enemy[i] + 20 + LengthX_enemy[i] &&
+							check_y >= posY_enemy[i] - 20 && check_y <= posY_enemy[i] + 20 + LengthY_enemy[i])
+						{
+							hit = true;
+							hit_enemy = true;
+							hit_enemy_idx = i;
+							break;
+						}
 					}
 				}
 
@@ -279,7 +267,6 @@ void player_wire()
 					is_hooking = true;
 					is_jumping = false;
 					player.angle = 0.0f;
-					wire_out_speed = 0.0f;
 
 					//最初に当たった座標をアンカーとして保存
 					wire_anchor_x = check_x;
@@ -312,10 +299,10 @@ void player_wire()
 		if (is_hooking)
 		{
 			//敵にヒットした場合
-			if (hit_enemy)
+			if (hit_enemy && hit_enemy_idx >= 0 && hit_enemy_idx < ENEMY_MAX)
 			{
-				wire_anchor_x = enemy.pos.x + 20;
-				wire_anchor_y = enemy.pos.y + 48;
+				wire_anchor_x = enemy[hit_enemy_idx].pos.x + 20;
+				wire_anchor_y = enemy[hit_enemy_idx].pos.y + 48;
 			}
 
 			//ワイヤーアクション中のアニメーションへ切り替え
@@ -448,7 +435,6 @@ void player_wire()
 			is_hooking = false;
 			hit = false;
 			hit_enemy = false;
-			wire_out_speed = 0.0f;
 			wire_speed = wire_start_speed;
 			wire_dash = false;
 			for (int i = 0; i < MAX_AFTERMAGE; i++)
