@@ -54,6 +54,12 @@ void cursor_update()
         cursor.pos = { cursor_posX + camera.x + (cursor.texSize.x / 2.0f - cursor.pivot.x) * fabsf(cursor.scale.x),
             cursor_posY + camera.y + (cursor.texSize.y / 2.0f - cursor.pivot.y) * fabsf(cursor.scale.y) };
 
+        // クリックを押している間はポジションを動けないようにする
+        if (STATE(0) & PAD_START)
+        {
+            cursor.pos = cursor.old_pos;
+		}
+
         break;
     }
     }
