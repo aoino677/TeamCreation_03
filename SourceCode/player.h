@@ -15,9 +15,9 @@
 
 //フック
 #define WIRE_MAX_LENGTH         (1500.0f)
-#define WIRE_ACCEL              (15.0f)
+#define WIRE_ACCEL              (30.0f)
 #define WIRE_START_SPEED        (5.0f)
-#define WIRE_MAX_SPEED          (120.0f)
+#define WIRE_MAX_SPEED          (150.0f)
 
 //ジャンプ
 #define PLAYER_JUMP_SPEED       (5.0f)             //ジャンプスピード
