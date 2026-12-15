@@ -28,8 +28,8 @@ void get_rect_info(const OBJ2D& obj, VECTOR2& pos, VECTOR2& size);
 void player_vs_rect(const OBJ2D& obj);
 // カーソルと四角形の当たり判定
 void cursor_vs_rect(const OBJ2D& obj);
+// ワイヤーと四角形の当たり判定
+bool wire_vs_rect(const OBJ2D& obj, float x, float y);
 
-extern float posX_square;
-extern float posY_square;
-extern float LengthX_square;
-extern float LengthY_square;
+extern OBJ2D square;
+extern OBJ2D rectangle;

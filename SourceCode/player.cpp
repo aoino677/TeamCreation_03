@@ -256,9 +256,9 @@ void player_wire()
 					check_x = player.pos.x + wire_dir_x * d;
 					check_y = player.pos.y + wire_dir_y * d;
 
-					//checkがsquare内に入ったら当たった点とする
-					if (check_x >= posX_square - 20 && check_x <= posX_square + 20 + LengthX_square &&
-						check_y >= posY_square - 20 && check_y <= posY_square + 20 + LengthY_square)
+					// 四角形に当たったか判定
+					if (wire_vs_rect(square, check_x, check_y) ||
+						wire_vs_rect(rectangle, check_x, check_y))
 					{
 						hit = true;
 						break;

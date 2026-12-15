@@ -63,11 +63,11 @@ void game_update()
 		
 	    BackGround_update();
 		//terrain_update();
-		player_update(); 
 	    //chase_enemy_update();
-		enemy_update();
 		cursor_update();
+		enemy_update();
 		rect_update();
+		player_update(); 
 		break;
 	}
 
