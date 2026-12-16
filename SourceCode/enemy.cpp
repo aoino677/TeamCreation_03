@@ -2,6 +2,8 @@
 #include "player.h"
 #include "camera.h"
 #include "background.h"
+#include "collision2D.h"
+#include "cursor.h"
 
 OBJ2D enemy[ENEMY_MAX];
 
@@ -11,14 +13,10 @@ Sprite* sprEnemySoldierR;
 
 //state
 int enemy_state;
-
 int difficulty = 1;
 
-float posX_enemy[ENEMY_MAX];
-float posY_enemy[ENEMY_MAX];
-float LengthX_enemy[ENEMY_MAX];
-float LengthY_enemy[ENEMY_MAX];
-
+VECTOR2 pos;
+VECTOR2 size;
 
 void enemy_init()
 {
@@ -61,7 +59,6 @@ void enemy_update()
 
 
 	case 2:
-		player_vs_enemy();
 		enemy_move();
 		break;
 	}
@@ -99,31 +96,52 @@ void get_enemy_status_by_difficulty(int type, int& hp, float& speed, int& attack
 	}
 }
 
-void player_vs_enemy()
+// ÉvÉåÉCÉÑÅ[Ç∆ìGÇÃìñÇΩÇËîªíË
+bool player_vs_enemy(float x, float y, int& hit_idx)
 {
 	for (int i = 0; i < ENEMY_MAX; i++)
 	{
-		//squareÇÃìñÇΩÇËîªíËÇÃç∂è„ç¿ïW
-		posX_enemy[i] = enemy[i].pos.x - (enemy[i].pivot.x * fabsf(enemy[i].scale.x));
-		posY_enemy[i] = enemy[i].pos.y - (enemy[i].pivot.y * fabsf(enemy[i].scale.y));
-		//squareÇÃâ°ïùÇ∆çÇÇ≥
-		LengthX_enemy[i] = enemy[i].texSize.x * fabsf(enemy[i].scale.x);
-		LengthY_enemy[i] = enemy[i].texSize.y * fabsf(enemy[i].scale.y);
+		// ìGÇÃìñÇΩÇËîªíËÇÃç∂è„ç¿ïW
+		pos.x = enemy[i].pos.x - (enemy[i].pivot.x * fabsf(enemy[i].scale.x));
+		pos.y = enemy[i].pos.y - (enemy[i].pivot.y * fabsf(enemy[i].scale.y));
+
+		// ìGÇÃâ°ïùÇ∆çÇÇ≥
+		size.x = enemy[i].texSize.x * fabsf(enemy[i].scale.x);
+		size.y = enemy[i].texSize.y * fabsf(enemy[i].scale.y);
+
+		// ÉèÉCÉÑÅ[ÇÃç¿ïWÇ™ìGÇÃîÕàÕì‡Ç…ì¸Ç¡ÇƒÇ¢ÇÈÇ©îªíË
+		if (x >= pos.x - 20 &&
+			x <= pos.x + size.x + 20 &&
+			y >= pos.y - 20 &&
+			y <= pos.y + size.y + 20)
+		{
+			// ìñÇΩÇ¡ÇΩìGÇÃî‘çÜÇï€ë∂
+			hit_idx = i;
+
+			return true;
+		}
 	}
-	
-	
+
+	return false;
 }
 
 void enemy_render()
 {
-	
-	
 	for (int i = 0; i < ENEMY_MAX; i++)
 	{
-		float left = (posX_enemy[i] - 20.0f) - camera.x;
-		float top = (posY_enemy[i] - 20.0f) - camera.y;
-		float width = LengthX_enemy[i] + 40.0f; 
-		float height = LengthY_enemy[i] + 40.0f;
+		// ìGÇÃìñÇΩÇËîªíËÇÃç∂è„ç¿ïW
+		pos.x = enemy[i].pos.x - (enemy[i].pivot.x * fabsf(enemy[i].scale.x));
+		pos.y = enemy[i].pos.y - (enemy[i].pivot.y * fabsf(enemy[i].scale.y));
+
+		// ìGÇÃâ°ïùÇ∆çÇÇ≥
+		size.x = enemy[i].texSize.x * fabsf(enemy[i].scale.x);
+		size.y = enemy[i].texSize.y * fabsf(enemy[i].scale.y);
+
+		// ìñÇΩÇËîªíËÇï`âÊ
+		float left = (pos.x - 20.0f) - camera.x;
+		float top = (pos.y - 20.0f) - camera.y;
+		float width = size.x + 40.0f;
+		float height = size.y + 40.0f;
 
 		primitive::rect(left, top, width, height);
 		

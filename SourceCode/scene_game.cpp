@@ -82,9 +82,9 @@ void game_render()
 	BackGround_render();
 	//terrain_render(); 
 	rect_render();
+	enemy_render();
 	player_render();
 	//chase_enemy_render();
-	enemy_render();
 	cursor_render();
 }
 

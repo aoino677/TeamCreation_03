@@ -59,6 +59,11 @@ extern float player_wire_moveSpeed;
 extern float player_wire_jumpSpeed;
 extern float wire_start_speed;
 extern float wire_speed;
+extern bool hit;            
+extern bool hit_enemy;  
+extern int hit_enemy_idx;
+extern float check_x;
+extern float check_y;
 
 void player_init();
 void player_deinit();

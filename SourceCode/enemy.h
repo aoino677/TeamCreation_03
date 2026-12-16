@@ -15,13 +15,8 @@ void enemy_deinit();
 void enemy_update();
 void enemy_render();
 
-void player_vs_enemy();
+bool player_vs_enemy(float x, float y, int& hit_idx);
 void enemy_move();
-
-extern float posX_enemy[ENEMY_MAX];
-extern float posY_enemy[ENEMY_MAX];
-extern float LengthX_enemy[ENEMY_MAX];
-extern float LengthY_enemy[ENEMY_MAX];
 
 
 

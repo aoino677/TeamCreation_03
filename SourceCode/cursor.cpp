@@ -1,5 +1,7 @@
 #include "cursor.h"
 #include "camera.h"
+#include "enemy.h"
+#include "player.h"
 
 Sprite* sprCursor = nullptr;
 OBJ2D cursor;
@@ -12,12 +14,19 @@ int cursor_timer = 0;
 float cursor_posX = 0.0f;
 float cursor_posY = 0.0f;
 
+// フック状態
+bool is_hooked = false;
+int hook_enemy_idx = -1;
+
 void cursor_init()
 {
     cursor_state = 0;
     cursor_timer = 0;
     cursor_posX = 0.0f;
     cursor_posY = 0.0f;
+
+    is_hooked = false;
+    hook_enemy_idx = -1;
 }
 
 void cursor_update()
@@ -51,15 +60,47 @@ void cursor_update()
         cursor_posY = (float)getCursorPosY();
 
         // 画面座標からワールド座標に変換
-        cursor.pos = { cursor_posX + camera.x + (cursor.texSize.x / 2.0f - cursor.pivot.x) * fabsf(cursor.scale.x),
-            cursor_posY + camera.y + (cursor.texSize.y / 2.0f - cursor.pivot.y) * fabsf(cursor.scale.y) };
-
-        // クリックを押している間はポジションを動けないようにする
-        if (STATE(0) & PAD_START)
+        VECTOR2 mouse_pos =
         {
-            cursor.pos = cursor.old_pos;
-		}
+            cursor_posX + camera.x + (cursor.texSize.x / 2.0f - cursor.pivot.x) * fabsf(cursor.scale.x),
+            cursor_posY + camera.y + (cursor.texSize.y / 2.0f - cursor.pivot.y) * fabsf(cursor.scale.y)
+        };
 
+        // クリックしていない場合
+        if (!(STATE(0) & PAD_START))
+        {
+            is_hooked = false;
+            hook_enemy_idx = -1;
+
+            cursor.pos = mouse_pos;
+        }
+        else
+        {
+            // まだフックしていない場合
+            if (!is_hooked)
+            {
+                // 敵との当たり判定
+                if (player_vs_enemy(check_x, check_y, hit_enemy_idx))
+                {
+                    // 対象の敵を記録
+                    hook_enemy_idx = hit_enemy_idx;
+                    is_hooked = true;
+                }
+                else
+                {
+                    // フックしていない場合は移動しない
+                    cursor.pos = cursor.old_pos;
+                }
+            }
+
+            // フック中の場合
+            if (is_hooked)
+            {
+                // 記録した敵の位置にカーソルを固定
+                cursor.pos.x = enemy[hook_enemy_idx].pos.x + 20;
+                cursor.pos.y = enemy[hook_enemy_idx].pos.y + 50;
+            }
+        }
         break;
     }
     }

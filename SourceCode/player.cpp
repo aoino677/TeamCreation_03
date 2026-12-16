@@ -233,6 +233,10 @@ void player_wire()
 				wire_dir_x = wire_dx / wire_dist;
 				wire_dir_y = wire_dy / wire_dist;
 
+				hit = false;
+				hit_enemy = false;
+				hit_enemy_idx = -1;
+
 				//プレイヤー位置からカーソル方向へstep(5.0f)ずつ進めて壁・天井との交点を探す
 				for (float d = 0.0f; d <= wire_dist; d += step)
 				{
@@ -247,17 +251,12 @@ void player_wire()
 						break;
 					}
 					
-					//checkがsquare内に入ったら当たった点とする
-					for (int i = 0; i < ENEMY_MAX; i++)
+					// ワイヤーと敵の当たり判定
+					if (player_vs_enemy(check_x, check_y, hit_enemy_idx))
 					{
-						if (check_x >= posX_enemy[i] - 20 && check_x <= posX_enemy[i] + 20 + LengthX_enemy[i] &&
-							check_y >= posY_enemy[i] - 20 && check_y <= posY_enemy[i] + 20 + LengthY_enemy[i])
-						{
-							hit = true;
-							hit_enemy = true;
-							hit_enemy_idx = i;
-							break;
-						}
+						hit = true;
+						hit_enemy = true;
+						break;
 					}
 				}
 
