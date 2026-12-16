@@ -86,15 +86,8 @@ void cursor_update()
                     hook_enemy_idx = hit_enemy_idx;
                     is_hooked = true;
                 }
-                else
-                {
-                    // フックしていない場合は移動しない
-                    cursor.pos = cursor.old_pos;
-                }
             }
-
-            // フック中の場合
-            if (is_hooked)
+            else // フック中の場合
             {
                 // 記録した敵の位置にカーソルを固定
                 cursor.pos.x = enemy[hook_enemy_idx].pos.x + 20;

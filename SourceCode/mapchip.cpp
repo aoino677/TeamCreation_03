@@ -4,10 +4,10 @@
 #include "camera.h"
 #include "cursor.h"
 
-OBJ2D square;
+OBJ2D square[SQUARE_MAX];
 Sprite* sprsquare;
 
-OBJ2D rectangle;
+OBJ2D rectangle[RECTANGLE_MAX];
 Sprite* sprrectangle;
 
 int square_state;
@@ -46,59 +46,82 @@ void rect_update()
 		square_state++;
 		break;
 	case 1:
-		// 正方形の初期設定
-		square = {};
-		square.pos		= { 800, -200 };
-		square.scale		= { SQUARE_SCALE_X, SQUARE_SCALE_Y };
-		square.texSize  = { SQUARE_TEX_X,    SQUARE_TEX_Y };
-		square.pivot		= { SQUARE_PIVOT_X, SQUARE_PIVOT_Y };
-		square.color		= { 1.0f, 1.0f, 1.0f, 1.0f };
-
+        // 正方形の初期設定
+        for (int i = 0; i < SQUARE_MAX; ++i)
+        {
+            square[i] = {};
+            square[i].pos           = { static_cast<float>(400 + i * 900), 200 };
+            square[i].scale         = { SQUARE_SCALE_X, SQUARE_SCALE_Y };
+            square[i].texSize       = { SQUARE_TEX_X,    SQUARE_TEX_Y };
+            square[i].pivot         = { SQUARE_PIVOT_X, SQUARE_PIVOT_Y };
+            square[i].color         = { 1.0f, 1.0f, 1.0f, 1.0f };
+		}
+		
 		// 長方形の初期設定
-		rectangle = {};
-		rectangle.pos		= { 0, 900 };
-		rectangle.scale		= { RECTANGLE_SCALE_X, RECTANGLE_SCALE_Y };
-		rectangle.texSize	= { RECTANGLE_TEX_X,    RECTANGLE_TEX_Y };
-		rectangle.pivot		= { RECTANGLE_PIVOT_X, RECTANGLE_PIVOT_Y };
-		rectangle.color		= { 1.0f, 1.0f, 1.0f, 1.0f };
+		for (int i = 0; i < RECTANGLE_MAX; ++i)
+		{
+			rectangle[i] = {};
+			rectangle[i].pos		    = { 0, 900 };
+			rectangle[i].scale		= { RECTANGLE_SCALE_X, RECTANGLE_SCALE_Y };
+			rectangle[i].texSize    	= { RECTANGLE_TEX_X,    RECTANGLE_TEX_Y };
+			rectangle[i].pivot		= { RECTANGLE_PIVOT_X, RECTANGLE_PIVOT_Y };
+			rectangle[i].color		= { 1.0f, 1.0f, 1.0f, 1.0f };
+		}
 
 		square_state++;
 		break;
 	case 2:
-		player_vs_rect(square);
-		player_vs_rect(rectangle);
+        // 当たり判定の処理
+        for (int i = 0; i < SQUARE_MAX; ++i)
+        {
+            player_vs_rect(square[i]);
+            cursor_vs_rect(square[i]);
+        }
+        for (int i = 0; i < RECTANGLE_MAX; ++i)
+        {
+            cursor_vs_rect(rectangle[i]);
+            player_vs_rect(rectangle[i]);
+        }
+		
 
-		cursor_vs_rect(rectangle);
-		cursor_vs_rect(square);
+
 		break;
 	}
 }
-
+//--------------------------------------------------------------
+// 四角形の描画
+//--------------------------------------------------------------
 void rect_render()
 {
 	//正方形の描画
-	sprite_render(
-		sprsquare,
-		square.pos.x - camera.x, square.pos.y - camera.y,
-		square.scale.x, square.scale.y,
-		0, 0,
-		square.texSize.x, square.texSize.y,
-		square.pivot.x, square.pivot.y,
-		ToRadian(0),
-		square.color.x, square.color.y, square.color.z, square.color.w
-	);
-
-	// 長方形の描画
-	sprite_render(
-		sprrectangle,
-		rectangle.pos.x - camera.x, rectangle.pos.y - camera.y,
-		rectangle.scale.x, rectangle.scale.y,
-		0, 0,
-		rectangle.texSize.x, rectangle.texSize.y,
-		rectangle.pivot.x, rectangle.pivot.y,
-		ToRadian(0),
-		rectangle.color.x, rectangle.color.y, rectangle.color.z, rectangle.color.w
-	);
+    for (int i = 0; i < SQUARE_MAX; ++i)
+    {
+        sprite_render(
+            sprsquare,
+            square[i].pos.x - camera.x, square[i].pos.y - camera.y,
+            square[i].scale.x, square[i].scale.y,
+            0, 0,
+            square[i].texSize.x, square[i].texSize.y,
+            square[i].pivot.x, square[i].pivot.y,
+            ToRadian(0),
+            square[i].color.x, square[i].color.y, square[i].color.z, square[i].color.w
+        );
+    }
+    // 長方形の描画
+    for (int i = 0; i < RECTANGLE_MAX; ++i)
+    {
+        sprite_render(
+            sprrectangle,
+            rectangle[i].pos.x - camera.x, rectangle[i].pos.y - camera.y,
+            rectangle[i].scale.x, rectangle[i].scale.y,
+            0, 0,
+            rectangle[i].texSize.x, rectangle[i].texSize.y,
+            rectangle[i].pivot.x, rectangle[i].pivot.y,
+            ToRadian(0),
+            rectangle[i].color.x, rectangle[i].color.y, rectangle[i].color.z, rectangle[i].color.w
+        );
+    }
+	
 }
 
 void rect_deinit()

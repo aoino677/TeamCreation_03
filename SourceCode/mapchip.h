@@ -2,20 +2,22 @@
 #include "all.h"
 
 // squareの当たり判定に使用する座標・サイズ
+#define SQUARE_MAX					(2)
 #define SQUARE_SCALE_X				(1.0f)
 #define SQUARE_SCALE_Y				(1.0f)
-#define SQUARE_TEX_X					(640)
-#define SQUARE_TEX_Y					(640)
-#define SQUARE_PIVOT_X				(0)
-#define SQUARE_PIVOT_Y				(0)
+#define SQUARE_TEX_X					(640.0f)
+#define SQUARE_TEX_Y					(640.0f)
+#define SQUARE_PIVOT_X				(0.0f)
+#define SQUARE_PIVOT_Y				(0.0f)
 
 // rectangleの当たり判定に使用する座標・サイズ
-#define RECTANGLE_SCALE_X				(1.0f)
-#define RECTANGLE_SCALE_Y				(1.0f)
-#define RECTANGLE_TEX_X					(640)
-#define RECTANGLE_TEX_Y					(32)
-#define RECTANGLE_PIVOT_X				(0)
-#define RECTANGLE_PIVOT_Y				(0)
+#define RECTANGLE_MAX				(1)
+#define RECTANGLE_SCALE_X			(1.0f)
+#define RECTANGLE_SCALE_Y			(1.0f)
+#define RECTANGLE_TEX_X				(640.0f)
+#define RECTANGLE_TEX_Y				(32.0f)
+#define RECTANGLE_PIVOT_X			(0.0f)
+#define RECTANGLE_PIVOT_Y			(0.0f)
 
 void rect_init();
 void rect_update();
@@ -31,5 +33,5 @@ void cursor_vs_rect(const OBJ2D& obj);
 // ワイヤーと四角形の当たり判定
 bool wire_vs_rect(const OBJ2D& obj, float x, float y);
 
-extern OBJ2D square;
-extern OBJ2D rectangle;
+extern OBJ2D square[SQUARE_MAX];
+extern OBJ2D rectangle[RECTANGLE_MAX];

@@ -244,11 +244,21 @@ void player_wire()
 					check_y = player.pos.y + wire_dir_y * d;
 
 					//四角形に当たったかどうか判定
-					if (wire_vs_rect(square, check_x, check_y) ||
-						wire_vs_rect(rectangle, check_x, check_y))
+					for (int i = 0; i < SQUARE_MAX; ++i)
 					{
-						hit = true;
-						break;
+						if (wire_vs_rect(square[i], check_x, check_y))
+						{
+							hit = true;
+							break;
+						}
+					}
+					for (int i = 0; i < RECTANGLE_MAX; ++i)
+					{
+						if (wire_vs_rect(rectangle[i], check_x, check_y))
+						{
+							hit = true;
+							break;
+						}
 					}
 					
 					// ワイヤーと敵の当たり判定
