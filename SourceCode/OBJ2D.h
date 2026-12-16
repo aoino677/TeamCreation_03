@@ -16,7 +16,7 @@ struct OBJ2D
     float moveSpeed = 0;// キャラクターの移動速度
     float jumpSpeed = 0;
 
-    int act;
-    int anime;
-    int anime_timer;
+    int act = 0;
+    int anime = 0;
+    int anime_timer = 0;
 };
