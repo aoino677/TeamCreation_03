@@ -43,7 +43,7 @@ void BackGround_render()
 	// 1–‡–Ú
 	sprite_render(
 		SPRbackground,
-		background_x-camera.x, background.pos.y- camera.y,
+		background_x-camera.x- camera.shakeX, background.pos.y- camera.y- camera.shakeX,
 		background.scale.x, background.scale.y,
 		0, 0,
 		background.texSize.x, background.texSize.y,

@@ -96,26 +96,26 @@ void get_enemy_status_by_difficulty(int type, int& hp, float& speed, int& attack
 	}
 }
 
-// ƒvƒŒƒCƒ„[‚Æ“G‚Ì“–‚½‚è”»’è
+//ƒvƒŒƒCƒ„[‚Æ“G‚Ì“–‚½‚è”»’è
 bool player_vs_enemy(float x, float y, int& hit_idx)
 {
 	for (int i = 0; i < ENEMY_MAX; i++)
 	{
-		// “G‚Ì“–‚½‚è”»’è‚Ì¶ãÀ•W
+		//“G‚Ì“–‚½‚è”»’è‚Ì¶ãÀ•W
 		pos.x = enemy[i].pos.x - (enemy[i].pivot.x * fabsf(enemy[i].scale.x));
 		pos.y = enemy[i].pos.y - (enemy[i].pivot.y * fabsf(enemy[i].scale.y));
 
-		// “G‚Ì‰¡•‚Æ‚‚³
+		//“G‚Ì‰¡•‚Æ‚‚³
 		size.x = enemy[i].texSize.x * fabsf(enemy[i].scale.x);
 		size.y = enemy[i].texSize.y * fabsf(enemy[i].scale.y);
 
-		// ƒƒCƒ„[‚ÌÀ•W‚ª“G‚Ì”ÍˆÍ“à‚É“ü‚Á‚Ä‚¢‚é‚©”»’è
+		//ƒƒCƒ„[‚ÌÀ•W‚ª“G‚Ì”ÍˆÍ“à‚É“ü‚Á‚Ä‚¢‚é‚©”»’è
 		if (x >= pos.x - 20 &&
 			x <= pos.x + size.x + 20 &&
 			y >= pos.y - 20 &&
 			y <= pos.y + size.y + 20)
 		{
-			// “–‚½‚Á‚½“G‚Ì”Ô†‚ğ•Û‘¶
+			//“–‚½‚Á‚½“G‚Ì”Ô†‚ğ•Û‘¶
 			hit_idx = i;
 
 			return true;
@@ -129,15 +129,15 @@ void enemy_render()
 {
 	for (int i = 0; i < ENEMY_MAX; i++)
 	{
-		// “G‚Ì“–‚½‚è”»’è‚Ì¶ãÀ•W
+		//“G‚Ì“–‚½‚è”»’è‚Ì¶ãÀ•W
 		pos.x = enemy[i].pos.x - (enemy[i].pivot.x * fabsf(enemy[i].scale.x));
 		pos.y = enemy[i].pos.y - (enemy[i].pivot.y * fabsf(enemy[i].scale.y));
 
-		// “G‚Ì‰¡•‚Æ‚‚³
+		//“G‚Ì‰¡•‚Æ‚‚³
 		size.x = enemy[i].texSize.x * fabsf(enemy[i].scale.x);
 		size.y = enemy[i].texSize.y * fabsf(enemy[i].scale.y);
 
-		// “–‚½‚è”»’è‚ğ•`‰æ
+		//“–‚½‚è”»’è‚ğ•`‰æ
 		float left = (pos.x - 20.0f) - camera.x;
 		float top = (pos.y - 20.0f) - camera.y;
 		float width = size.x + 40.0f;

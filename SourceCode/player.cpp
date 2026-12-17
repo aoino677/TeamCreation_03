@@ -249,6 +249,7 @@ void player_wire()
 						if (wire_vs_rect(square[i], check_x, check_y))
 						{
 							hit = true;
+							camera_shake(10, 10);
 							break;
 						}
 					}
@@ -257,6 +258,7 @@ void player_wire()
 						if (wire_vs_rect(rectangle[i], check_x, check_y))
 						{
 							hit = true;
+							camera_shake(10, 10);
 							break;
 						}
 					}
@@ -266,6 +268,7 @@ void player_wire()
 					{
 						hit = true;
 						hit_enemy = true;
+						camera_shake(10, 10);
 						break;
 					}
 				}
@@ -307,6 +310,9 @@ void player_wire()
 		//ワイヤーが刺さっている状態
 		if (is_hooking)
 		{
+			//刺さった時のカメラシェイク
+		
+			
 			//敵にヒットした場合
 			if (hit_enemy && hit_enemy_idx >= 0 && hit_enemy_idx < ENEMY_MAX)
 			{
