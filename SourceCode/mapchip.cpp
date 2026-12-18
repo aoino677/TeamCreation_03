@@ -75,11 +75,11 @@ void rect_update()
         for (int i = 0; i < SQUARE_MAX; ++i)
         {
             player_vs_rect(square[i]);
-            //cursor_vs_rect(square[i]);
+            cursor_vs_rect(square[i]);
         }
         for (int i = 0; i < RECTANGLE_MAX; ++i)
         {
-            //cursor_vs_rect(rectangle[i]);
+            cursor_vs_rect(rectangle[i]);
             player_vs_rect(rectangle[i]);
         }
 		

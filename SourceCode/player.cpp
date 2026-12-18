@@ -14,6 +14,7 @@ int player_state;                    //プレイヤー更新のステート
 float player_start_speed;            //初期移動速度
 float player_accel;                  //移動の加速度
 float player_max_speed;              //移動時の最大速度
+int move_direction;    // 移動方向（1：右、-1：左、0：なし）
 
 //ワイヤー基本状態・慣性
 bool is_hooking;                     //ワイヤーが刺さっているかどうか
@@ -79,6 +80,7 @@ void player_init()
 	hit = false;
 	hit_enemy = false;
 	hit_enemy_idx = -1;
+	move_direction = 0;
 }
 
 void player_deinit()
@@ -130,64 +132,96 @@ void player_move()
 	player_accel = PLYER_ACCEL;
 	player_max_speed = PLYER_MAX_SPEED;
 
-	//Dキーを押したとき
-	if (STATE(0) & PAD_RIGHT)
+	// キー入力状態
+	bool right = (STATE(0) & PAD_RIGHT);
+	bool left = (STATE(0) & PAD_LEFT);
+
+	// 先に押した方向を記憶する
+	if (right && !left)
+	{
+		move_direction = 1;
+	}
+	else if (left && !right)
+	{
+		move_direction = -1;
+	}
+
+	// 両方押している場合は、move_directionを維持する
+	// どちらも押していない場合
+	else if (!right && !left)
+	{
+		move_direction = 0;
+	}
+
+	bool both_pressed = right && left;
+
+	// 加速と最高速度を設定
+	float accel = player_accel;
+	float max_speed = player_max_speed;
+	float start_speed = player_start_speed;
+
+	// 両方押している場合は速度を半分にする
+	if (both_pressed)
+	{
+		accel *= 0.5f;
+		max_speed *= 0.5f;
+		start_speed *= 0.5f;
+	}
+
+	// 右
+	if (move_direction == 1)
 	{
 		is_wire_inertia = false;
 
-		//アニメーションをRUNに変更
 		if (!is_jumping && !is_hooking)
 		{
 			if (player.act != PLAYER_RUN && player.act != PLAYER_RUN_MAIN)
 				player.act = PLAYER_RUN;
 		}
 
-		//加速度を足し徐々に加速
 		if (player.moveSpeed <= 0.0f)
-			player.moveSpeed = player_start_speed;
+			player.moveSpeed = start_speed;
 		else
-			player.moveSpeed += player_accel;
+			player.moveSpeed += accel;
 
-		//最大スピード
-		if (player.moveSpeed > player_max_speed)
-			player.moveSpeed = player_max_speed;
+		if (player.moveSpeed > max_speed)
+			player.moveSpeed = max_speed;
 	}
-	//Aキーを押したとき
-	else if (STATE(0) & PAD_LEFT)
+
+	// 左
+	else if (move_direction == -1)
 	{
 		is_wire_inertia = false;
 
-		//アニメーションをRUNに変更
 		if (!is_jumping && !is_hooking)
 		{
 			if (player.act != PLAYER_RUN && player.act != PLAYER_RUN_MAIN)
 				player.act = PLAYER_RUN;
 		}
 
-		//加速度を足し徐々に加速
 		if (player.moveSpeed >= 0.0f)
-			player.moveSpeed = -player_start_speed;
+			player.moveSpeed = -start_speed;
 		else
-			player.moveSpeed -= player_accel;
+			player.moveSpeed -= accel;
 
-		//最大スピード
-		if (player.moveSpeed < -player_max_speed)
-			player.moveSpeed = -player_max_speed;
+		if (player.moveSpeed < -max_speed)
+			player.moveSpeed = -max_speed;
 	}
-	//移動していない時
+
+	// 移動していない場合
 	else
 	{
-		//アニメーションをIDLEに変更
 		if (!is_jumping && !is_hooking)
 		{
 			if (player.act != PLAYER_IDLE && player.act != PLAYER_IDLE_MAIN)
 				player.act = PLAYER_IDLE;
 		}
 
-		//ワイヤーを離した直後の慣性
+		// ワイヤーを離した直後の慣性
 		if (is_wire_inertia)
 		{
 			player.moveSpeed *= 0.95f;
+
 			if (fabsf(player.moveSpeed) < 0.1f)
 			{
 				player.moveSpeed = 0.0f;
@@ -204,6 +238,32 @@ void player_move()
 	{
 		player.pos.x += player.moveSpeed;
 	}
+
+	// 背景の外側にいけないようにする
+	{
+		if (player.pos.x < 0.0f + player.pivot.x)
+		{
+			player.pos.x = 0.0f + player.pivot.x;
+			player.moveSpeed = 0.0f;
+		}
+		else if (player.pos.x > 7680.0f - player.pivot.x)
+		{
+			player.pos.x = 7680.0f - player.pivot.x;
+			player.moveSpeed = 0.0f;
+		}
+
+		if (player.pos.y < 0.0f + player.pivot.y)
+		{
+			player.pos.y = 0.0f + player.pivot.y;
+			player.moveSpeed = 0.0f;
+		}
+		else if (player.pos.y > 4320.0f - player.pivot.y)
+		{
+			player.pos.y = 4320.0f - player.pivot.y;
+			player.moveSpeed = 0.0f;
+		}
+	}
+	
 }
 
 void player_wire()
@@ -536,10 +596,10 @@ void player_jump()
 
 void player_act()
 {
-	//向いている方向
-	if (STATE(0) & PAD_RIGHT)
+	// 向いている方向
+	if (move_direction == 1)
 		player.scale.x = 1.0f;
-	if (STATE(0) & PAD_LEFT)
+	else if (move_direction == -1)
 		player.scale.x = -1.0f;
 
 	switch (player.act)

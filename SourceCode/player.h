@@ -1,6 +1,7 @@
 #pragma once
 
 #include "all.h"
+#include "background.h"
 
 #define PLAYER_SCALE            (1.0f)          //プレイヤーのスケール
 #define PLAYER_TEX_W            (128.0f)        //プレイヤーの画像1つの幅
@@ -21,7 +22,7 @@
 
 //ジャンプ
 #define PLAYER_JUMP_SPEED       (5.0f)             //ジャンプスピード
-#define GROUND_Y                (1000.0f)          //地面
+#define GROUND_Y                (BACKGROUND_TEX_Y)          //地面
 #define JUMP_POWER              (-20.0f)           //ジャンプパワー
 #define GRAVITY                 (0.8f)             //重力
 #define FULL_CIRCLE             (ToRadian(360.0f)) //1回転

@@ -20,7 +20,7 @@ void BackGround_update()
 	switch (background_state)
 	{
 	case 0:
-		SPRbackground = sprite_load(L"Data/Images/background.png");
+		SPRbackground = sprite_load(L"Data/Images/haikei_sin.png");
 
 		background_state++;
 		break;

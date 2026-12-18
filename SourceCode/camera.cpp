@@ -4,7 +4,7 @@
 
 //----< インクルード >----------------------------------------
 #include "all.h"
-//#include "effect_countdown.h"
+#include "background.h"
 #include "camera.h"
 //------< 定数 >----------------------------------------------
 float screenW = SCREEN_W;
@@ -119,15 +119,15 @@ void camera_update(float playerX, float playerY)
                 camera.y += distanceY * smoothY;
             }
         }
-        if (!(curScene == SCENE_GAME))
-        {
-            // ステージ端のClamp（左、右が画面外に出ないようにする）
-            if (camera.x < 0.0f) camera.x = 0.0f;
-            if (camera.x > SCREEN_W) camera.x = SCREEN_W;
-            //// ステージ端のClamp（上、下が画面外に出ないようにする）
-            if (camera.y < 0.0f) camera.y = 0.0f;
-            if (camera.y > SCREEN_H) camera.y = SCREEN_H;
-        }
+        // 背景の外側にカメラが出ないようにする
+             // 左端
+        if (camera.x < 0.0f) { camera.x = 0.0f; }
+        // 右端
+        if (camera.x > BACKGROUND_TEX_X - SCREEN_W) { camera.x = BACKGROUND_TEX_X - SCREEN_W; }
+        // 上端
+        if (camera.y < 0.0f) { camera.y = 0.0f; }
+        // 下端
+        if (camera.y > BACKGROUND_TEX_Y - SCREEN_H) { camera.y = BACKGROUND_TEX_Y - SCREEN_H; }
     }
     //======================
     // 画面振動
