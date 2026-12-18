@@ -22,7 +22,7 @@
 
 //ジャンプ
 #define PLAYER_JUMP_SPEED       (5.0f)             //ジャンプスピード
-#define GROUND_Y                (BACKGROUND_TEX_Y)          //地面
+#define GROUND_Y                (1080)          //地面
 #define JUMP_POWER              (-20.0f)           //ジャンプパワー
 #define GRAVITY                 (0.8f)             //重力
 #define FULL_CIRCLE             (ToRadian(360.0f)) //1回転

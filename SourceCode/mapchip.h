@@ -2,7 +2,7 @@
 #include "all.h"
 
 // squareの当たり判定に使用する座標・サイズ
-#define SQUARE_MAX					(2)
+#define SQUARE_MAX					(20)
 #define SQUARE_SCALE_X				(1.0f)
 #define SQUARE_SCALE_Y				(1.0f)
 #define SQUARE_TEX_X					(640.0f)
