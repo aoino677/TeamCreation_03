@@ -122,6 +122,18 @@ void player_update()
 
 		camera_update(player.pos.x, player.pos.y);   //カメラ
 
+		static int cool = 0; //連続ヒット間隔のタイマー（0ならヒット可能）
+		if (cool > 0) cool--; //毎フレーム減らす
+
+		int hit_idx = -1; //当たった敵の番号を受け取る変数
+		
+		//ワイヤーダッシュ中 かつ クール終了 かつ 四角判定に重なったらダメージ
+		if (wire_dash && cool == 0 && player_vs_enemy_box(player, 50.0f, 70.0f, hit_idx))
+		{
+			enemy_damage(hit_idx, 1); // 敵に1ダメージ
+			cool = 6; // 約0.1秒ごとに連続ヒットさせる（0にすると毎フレームヒット）
+		}
+
 		break;
 	}
 }
@@ -132,7 +144,7 @@ void player_move()
 	player_accel = PLYER_ACCEL;
 	player_max_speed = PLYER_MAX_SPEED;
 
-	// キー入力状態
+	//キー入力状態
 	bool right = (STATE(0) & PAD_RIGHT);
 	bool left = (STATE(0) & PAD_LEFT);
 
@@ -155,12 +167,12 @@ void player_move()
 
 	bool both_pressed = right && left;
 
-	// 加速と最高速度を設定
+	//加速と最高速度を設定
 	float accel = player_accel;
 	float max_speed = player_max_speed;
 	float start_speed = player_start_speed;
 
-	// 両方押している場合は速度を半分にする
+	//両方押している場合は速度を半分にする
 	if (both_pressed)
 	{
 		accel *= 0.5f;
@@ -168,7 +180,7 @@ void player_move()
 		start_speed *= 0.5f;
 	}
 
-	// 右
+	//右
 	if (move_direction == 1)
 	{
 		is_wire_inertia = false;
@@ -188,7 +200,7 @@ void player_move()
 			player.moveSpeed = max_speed;
 	}
 
-	// 左
+	//左
 	else if (move_direction == -1)
 	{
 		is_wire_inertia = false;
@@ -208,7 +220,7 @@ void player_move()
 			player.moveSpeed = -max_speed;
 	}
 
-	// 移動していない場合
+	//移動していない場合
 	else
 	{
 		if (!is_jumping && !is_hooking)
@@ -217,7 +229,7 @@ void player_move()
 				player.act = PLAYER_IDLE;
 		}
 
-		// ワイヤーを離した直後の慣性
+		//ワイヤーを離した直後の慣性
 		if (is_wire_inertia)
 		{
 			player.moveSpeed *= 0.95f;
@@ -239,7 +251,7 @@ void player_move()
 		player.pos.x += player.moveSpeed;
 	}
 
-	// 背景の外側にいけないようにする
+	//背景の外側にいけないようにする
 	{
 		if (player.pos.x < 0.0f + player.pivot.x)
 		{
@@ -323,7 +335,7 @@ void player_wire()
 						}
 					}
 					
-					// ワイヤーと敵の当たり判定
+					//ワイヤーと敵の当たり判定
 					if (player_vs_enemy(check_x, check_y, hit_enemy_idx))
 					{
 						hit = true;

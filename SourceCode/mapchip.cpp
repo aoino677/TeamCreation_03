@@ -50,7 +50,7 @@ void rect_update()
         for (int i = 0; i < SQUARE_MAX; ++i)
         {
             square[i] = {};
-            square[i].pos           = { static_cast<float>(400 + i * 900), 200 };
+            square[i].pos           = { static_cast<float>(400 + i * 1500), 200 };
             //square[i].pos = { static_cast<float>(rand() % 7000 + 100), static_cast<float>(rand() % 4000 + 100) };
             square[i].scale         = { SQUARE_SCALE_X, SQUARE_SCALE_Y };
             square[i].texSize       = { SQUARE_TEX_X,    SQUARE_TEX_Y };
