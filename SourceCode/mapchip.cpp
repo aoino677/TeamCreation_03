@@ -3,6 +3,8 @@
 #include "player.h"
 #include "camera.h"
 #include "cursor.h"
+#include "enemy.h"
+#include "background.h"
 
 OBJ2D square[SQUARE_MAX];
 Sprite* sprsquare;
@@ -35,6 +37,8 @@ void get_rect_info(const OBJ2D& obj, VECTOR2& pos, VECTOR2& size)
 	};
 }
 
+
+
 void rect_update()
 {
 	switch (square_state)
@@ -45,32 +49,42 @@ void rect_update()
 
 		square_state++;
 		break;
-	case 1:
+    case 1:
         // 正方形の初期設定
         for (int i = 0; i < SQUARE_MAX; ++i)
         {
             square[i] = {};
-            square[i].pos           = { static_cast<float>(400 + i * 1500), 200 };
-            //square[i].pos = { static_cast<float>(rand() % 7000 + 100), static_cast<float>(rand() % 4000 + 100) };
-            square[i].scale         = { SQUARE_SCALE_X, SQUARE_SCALE_Y };
-            square[i].texSize       = { SQUARE_TEX_X,    SQUARE_TEX_Y };
-            square[i].pivot         = { SQUARE_PIVOT_X, SQUARE_PIVOT_Y };
-            square[i].color         = { 1.0f, 1.0f, 1.0f, 1.0f };
-		}
-		
-		// 長方形の初期設定
-		for (int i = 0; i < RECTANGLE_MAX; ++i)
-		{
-			rectangle[i] = {};
-			rectangle[i].pos		    = { 0, 900 };
-			rectangle[i].scale		= { RECTANGLE_SCALE_X, RECTANGLE_SCALE_Y };
-			rectangle[i].texSize    	= { RECTANGLE_TEX_X,    RECTANGLE_TEX_Y };
-			rectangle[i].pivot		= { RECTANGLE_PIVOT_X, RECTANGLE_PIVOT_Y };
-			rectangle[i].color		= { 1.0f, 1.0f, 1.0f, 1.0f };
-		}
+            square[i].scale      = { SQUARE_SCALE_X, SQUARE_SCALE_Y };
+            square[i].texSize   = { SQUARE_TEX_X, SQUARE_TEX_Y };
+            square[i].pivot     = { SQUARE_PIVOT_X, SQUARE_PIVOT_Y };
+            square[i].color     = { 1, 1, 1, 1 };
+        }
 
-		square_state++;
-		break;
+        // 長方形の初期設定
+        for (int i = 0; i < RECTANGLE_MAX; ++i)
+        {
+            rectangle[i] = {};
+
+            rectangle[i].scale      = { RECTANGLE_SCALE_X, RECTANGLE_SCALE_Y };
+            rectangle[i].texSize    = { RECTANGLE_TEX_X, RECTANGLE_TEX_Y };
+            rectangle[i].pivot      = { RECTANGLE_PIVOT_X, RECTANGLE_PIVOT_Y };
+            rectangle[i].color      = { 1, 1, 1, 1 };
+        }
+
+        // 正方形をランダム配置
+        for (int i = 0; i < SQUARE_MAX; i++)
+        {
+            block_random_pos(square[i], i, 0);
+        }
+
+        // 長方形をランダム配置
+        for (int i = 0; i < RECTANGLE_MAX; i++)
+        {
+            block_random_pos(rectangle[i], SQUARE_MAX, i);
+        }
+
+        square_state++;
+        break;
 	case 2:
         // 当たり判定の処理
         for (int i = 0; i < SQUARE_MAX; ++i)
@@ -84,8 +98,6 @@ void rect_update()
             player_vs_rect(rectangle[i]);
         }
 		
-
-
 		break;
 	}
 }
@@ -206,10 +218,12 @@ void player_vs_rect(const OBJ2D& obj)
         // 右側の壁に当たった場合
         else if (((player.moveSpeed > 0.0f) ||
             (is_hooking && player_wire_moveSpeed > 0.0f)) &&
-            player.pos.y > rectPos.y + playerLength.y / 2)
+            playerLeftUp.y + playerLength.y > rectPos.y &&
+            playerLeftUp.y < rectPos.y + rectSize.y)
         {
             // プレイヤーを壁の左側に移動させる
-            player.pos.x = rectPos.x - playerLength.x + player.pivot.x * fabsf(player.scale.x);
+            player.pos.x = rectPos.x - playerLength.x
+                + player.pivot.x * fabsf(player.scale.x);
 
             // 横方向の移動速度をリセット
             player.moveSpeed = 0.0f;
@@ -226,10 +240,12 @@ void player_vs_rect(const OBJ2D& obj)
         // 左側の壁に当たった場合
         else if (((player.moveSpeed < 0.0f) ||
             (is_hooking && player_wire_moveSpeed < 0.0f)) &&
-            player.pos.y > rectPos.y + playerLength.y / 2)
+            playerLeftUp.y + playerLength.y > rectPos.y &&
+            playerLeftUp.y < rectPos.y + rectSize.y)
         {
             // プレイヤーを壁の右側に移動させる
-            player.pos.x = rectPos.x + rectSize.x + player.pivot.x * fabsf(player.scale.x);
+            player.pos.x = rectPos.x + rectSize.x
+                + player.pivot.x * fabsf(player.scale.x);
 
             // 横方向の移動速度をリセット
             player.moveSpeed = 0.0f;
@@ -317,4 +333,92 @@ bool wire_vs_rect(const OBJ2D& obj, float x, float y)
 
     // 四角形に当たっていない
     return false;
+}
+
+// 2つの四角形が重なっているか判定
+bool is_overlap(const OBJ2D& obj1, const OBJ2D& obj2)
+{
+    VECTOR2 pos1;
+    VECTOR2 size1;
+
+    VECTOR2 pos2;
+    VECTOR2 size2;
+
+    get_rect_info(obj1, pos1, size1);
+    get_rect_info(obj2, pos2, size2);
+
+    return Collision2D::rect_vs_rect(pos1, size1, pos2, size2);
+}
+
+// ブロックをランダムに配置する
+void block_random_pos(OBJ2D& block, int square_count, int rectangle_count)
+{
+    VECTOR2 pos;
+    VECTOR2 size;
+
+    get_rect_info(block, pos, size);
+
+    // 背景からはみ出さない最大座標
+    int maxX = BACKGROUND_TEX_X - static_cast<int>(size.x);
+    int maxY = BACKGROUND_TEX_Y - static_cast<int>(size.y);
+
+    // 最大1000回まで配置を試す
+    for (int i = 0; i < 1000; i++)
+    {
+        float x = static_cast<float>(rand() % (maxX + 1));
+        float y = static_cast<float>(rand() % (maxY + 1));
+
+        block.pos.x = x + block.pivot.x * fabsf(block.scale.x);
+        block.pos.y = y + block.pivot.y * fabsf(block.scale.y);
+
+        // 重なっていなければ配置完了
+        if (block_check(block, square_count, rectangle_count))
+        {
+            return;
+        }
+    }
+
+    printf("ブロックの配置に失敗しました\n");
+}
+
+// ブロックを配置できるか判定
+bool block_check(const OBJ2D& block, int square_count, int rectangle_count)
+{
+    // プレイヤーとの重なり判定
+    if (is_overlap(block, player))
+    {
+        return false;
+    }
+
+    // 敵との重なり判定
+    for (int i = 0; i < ENEMY_MAX; i++)
+    {
+        if (enemy[i].hp <= 0)
+            continue;
+
+        if (is_overlap(block, enemy[i]))
+        {
+            return false;
+        }
+    }
+
+    // 正方形との重なり判定
+    for (int i = 0; i < square_count; i++)
+    {
+        if (is_overlap(block, square[i]))
+        {
+            return false;
+        }
+    }
+
+    // 長方形との重なり判定
+    for (int i = 0; i < rectangle_count; i++)
+    {
+        if (is_overlap(block, rectangle[i]))
+        {
+            return false;
+        }
+    }
+
+    return true;
 }
